@@ -17,6 +17,9 @@ use tasky_cli::task::{Priority, TaskyError};
     long_about = "Manage to-do lists from the terminal with priorities, categories, subtasks,\ndue dates, search, filtering, sorting, and JSON export. Tasks are stored in tasks.json."
 )]
 struct Args {
+    /// Disable colored output.
+    #[arg(long, global = true)]
+    no_color: bool,
     #[command(subcommand)]
     command: Commands,
 }
@@ -202,12 +205,13 @@ fn main() {
 }
 
 fn run() -> Result<(), TaskyError> {
+    let args = Args::parse();
     let config = TaskyConfig::load().unwrap_or_default();
     let color_enabled =
-        config.color_enabled.unwrap_or(true) && std::env::var_os("NO_COLOR").is_none();
+        config.color_enabled.unwrap_or(true) && std::env::var_os("NO_COLOR").is_none() && !args.no_color;
     control::set_override(color_enabled);
 
-    let command = match Args::parse().command {
+    let command = match args.command {
         Commands::Update { check } => return tasky_cli::update::update(check),
         command => command,
     };
@@ -360,3 +364,8 @@ fn run() -> Result<(), TaskyError> {
     persist!();
     Ok(())
 }
+
+
+
+
+
