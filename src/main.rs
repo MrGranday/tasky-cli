@@ -38,6 +38,7 @@ enum Commands {
         category: Option<String>,
     },
     /// List tasks with optional filters, sorting, and JSON output.
+    #[command(alias = "ls")]
     List {
         /// Show only done tasks.
         #[arg(long, conflicts_with = "pending")]
@@ -60,18 +61,24 @@ enum Commands {
         /// Emit JSON instead of the table view.
         #[arg(long)]
         json: bool,
+        /// Cap the number of displayed tasks.
+        #[arg(long)]
+        limit: Option<usize>,
     },
     /// Mark a task as done.
+    #[command(alias = "do")]
     Done {
         /// Task ID.
         id: u64,
     },
     /// Mark a task as pending.
+    #[command(alias = "undo")]
     Undone {
         /// Task ID.
         id: u64,
     },
     /// Remove a task by ID.
+    #[command(alias = "rm")]
     Remove {
         /// Task ID.
         id: u64,
@@ -250,6 +257,7 @@ fn run() -> Result<(), TaskyError> {
             overdue,
             sort,
             json,
+            limit,
         } => {
             let show_done = match (done, pending) {
                 (true, _) => Some(true),
@@ -268,6 +276,7 @@ fn run() -> Result<(), TaskyError> {
                 overdue,
                 Some(&sort),
                 json,
+                limit,
             )?;
         }
         Commands::Done { id } => {
