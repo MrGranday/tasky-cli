@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Command aliases `ls`, `do`, `undo`, `rm` for `list`, `done`, `undone`, `remove`;
+  aliases are shown in `--help`.
+
 ### Planned
 
 - Task dependencies and blocking relationships

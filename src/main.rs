@@ -38,6 +38,7 @@ enum Commands {
         category: Option<String>,
     },
     /// List tasks with optional filters, sorting, and JSON output.
+    #[command(visible_alias = "ls")]
     List {
         /// Show only done tasks.
         #[arg(long, conflicts_with = "pending")]
@@ -62,16 +63,19 @@ enum Commands {
         json: bool,
     },
     /// Mark a task as done.
+    #[command(visible_alias = "do")]
     Done {
         /// Task ID.
         id: u64,
     },
     /// Mark a task as pending.
+    #[command(visible_alias = "undo")]
     Undone {
         /// Task ID.
         id: u64,
     },
     /// Remove a task by ID.
+    #[command(visible_alias = "rm")]
     Remove {
         /// Task ID.
         id: u64,
