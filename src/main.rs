@@ -61,6 +61,9 @@ enum Commands {
         /// Emit JSON instead of the table view.
         #[arg(long)]
         json: bool,
+        /// Cap the number of displayed tasks.
+        #[arg(long)]
+        limit: Option<usize>,
     },
     /// Mark a task as done.
     #[command(alias = "do")]
@@ -253,7 +256,8 @@ fn run() -> Result<(), TaskyError> {
             category,
             overdue,
             sort,
-            json,
+                json,
+                limit,
         } => {
             let show_done = match (done, pending) {
                 (true, _) => Some(true),
@@ -272,6 +276,7 @@ fn run() -> Result<(), TaskyError> {
                 overdue,
                 Some(&sort),
                 json,
+                limit,
             )?;
         }
         Commands::Done { id } => {
@@ -364,3 +369,4 @@ fn run() -> Result<(), TaskyError> {
     persist!();
     Ok(())
 }
+
