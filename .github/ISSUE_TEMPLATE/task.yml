@@ -1,0 +1,66 @@
+name: Task / Issue Tracking
+description: Track an intermediate or advanced task for Tasky CLI
+title: "[Task]: "
+labels: ["task", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        # Task / Issue Tracking
+
+        Use this template for intermediate and advanced issues that require design, testing, and documentation.
+  - type: textarea
+    id: description
+    attributes:
+      label: Task description
+      description: What needs to be done?
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Experience level
+      options:
+        - Beginner
+        - Intermediate
+        - Advanced
+      default: 1
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - low
+        - medium
+        - high
+        - critical
+      default: 1
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List the criteria that must be met for this task to be considered complete.
+    validations:
+      required: true
+  - type: textarea
+    id: tests
+    attributes:
+      label: Test plan
+      description: Describe the tests that will verify this task.
+    validations:
+      required: true
+  - type: checkboxes
+    id: definition_of_done
+    attributes:
+      label: Definition of done
+      options:
+        - label: Code implements the feature/fix
+        - label: Unit and integration tests added
+        - label: `cargo test`, `cargo clippy`, `cargo fmt` pass
+        - label: Documentation updated (README/CONTRIBUTING)
+        - label: Issue linked in ISSUES.md registry
+          required: true

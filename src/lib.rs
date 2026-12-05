@@ -3,7 +3,13 @@ pub mod storage;
 pub mod task;
 
 pub use commands::{
-    add_task, done_task, edit_task, list_tasks, list_tasks_json, remove_task, tasks_to_json,
+    add_subtask, add_task, clear_tasks, done_task, edit_category, edit_due_date, edit_priority,
+    edit_task, filter_tasks, list_tasks, remove_subtask, remove_task, search_tasks, set_config,
+    show_config, sort_tasks, stats, undone_task, validate_date,
 };
-pub use storage::{load_tasks, load_tasks_from_file, save_tasks, save_tasks_to_file, tasks_file};
-pub use task::Task;
+pub use storage::{
+    TaskyConfig, add_task_persisted, config_file, find_task_by_id, find_task_by_index, load_tasks,
+    load_tasks_from_file, next_id, normalize_tasks, remove_task_by_id, remove_task_by_index,
+    save_tasks, save_tasks_to_file, set_config_file, set_tasks_file, tasks_file,
+};
+pub use task::{Priority, Task, TaskyError, TaskyResult};

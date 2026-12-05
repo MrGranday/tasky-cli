@@ -1,0 +1,15 @@
+# Codeowners
+
+# Maintainers - review all changes
+* @MrGranday
+
+# Documentation
+/docs/ @MrGranday
+*.md @MrGranday
+
+# Security
+/security/ @MrGranday
+SECURITY.md @MrGranday
+
+# CI / workflows
+.github/workflows/ @MrGranday

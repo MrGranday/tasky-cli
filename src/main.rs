@@ -1,15 +1,19 @@
 use clap::{Parser, Subcommand};
 use colored::control;
 use tasky_cli::commands::{
-    add_task, done_task, edit_task, list_tasks, list_tasks_json, remove_task,
+    add_subtask, add_task, clear_tasks, done_task, edit_category, edit_due_date, edit_priority,
+    edit_task, filter_tasks, list_tasks, remove_subtask, remove_task, search_tasks, set_config,
+    show_config, sort_tasks, stats, undone_task, validate_date,
 };
-use tasky_cli::storage::{load_tasks, tasks_file};
+use tasky_cli::storage::{load_tasks, save_tasks, tasks_file};
+use tasky_cli::task::{Priority, TaskyError};
 
 #[derive(Parser)]
 #[command(
     name = "tasky-cli",
-    about = "A simple to-do list CLI",
-    version = env!("CARGO_PKG_VERSION")
+    about = "Tasky CLI — an advanced, production-grade to-do list manager written in Rust",
+    version = env!("CARGO_PKG_VERSION"),
+    long_about = "Manage to-do lists from the terminal with priorities, categories, subtasks,\ndue dates, search, filtering, sorting, and JSON export. Tasks are stored in tasks.json."
 )]
 struct Args {
     #[command(subcommand)]
@@ -18,55 +22,298 @@ struct Args {
 
 #[derive(Subcommand)]
 enum Commands {
-    ///add a task
+    /// Add a new task.
     Add {
+        /// Task description.
         text: String,
-        date_string: Option<String>,
+        /// Optional due date (YYYY-MM-DD).
+        #[arg(long, short = 'd')]
+        date: Option<String>,
+        /// Priority level: low, medium, high, critical.
+        #[arg(long, short = 'p', default_value = "medium")]
+        priority: String,
+        /// Task category (e.g. work, personal, errands).
+        #[arg(long, short = 'c')]
+        category: Option<String>,
     },
-
-    ///list tasks
+    /// List tasks with optional filters, sorting, and JSON output.
     List {
-        /// print the tasks as JSON instead of colored text
+        /// Show only done tasks.
+        #[arg(long, conflicts_with = "pending")]
+        done: bool,
+        /// Show only pending tasks.
+        #[arg(long, conflicts_with = "done")]
+        pending: bool,
+        /// Filter by priority.
+        #[arg(long)]
+        priority: Option<String>,
+        /// Filter by category.
+        #[arg(long)]
+        category: Option<String>,
+        /// Show only overdue tasks.
+        #[arg(long)]
+        overdue: bool,
+        /// Sort by: id, text, priority, date, category, done.
+        #[arg(long, default_value = "id")]
+        sort: String,
+        /// Emit JSON instead of the table view.
         #[arg(long)]
         json: bool,
     },
-
-    ///edit tasks
-    Edit { index: usize, new_text: String },
-
-    ///remove task
-    Remove { index: usize },
-
-    /// mark task as done
-    Done { index: usize },
+    /// Mark a task as done.
+    Done {
+        /// Task ID.
+        id: u64,
+    },
+    /// Mark a task as pending.
+    Undone {
+        /// Task ID.
+        id: u64,
+    },
+    /// Remove a task by ID.
+    Remove {
+        /// Task ID.
+        id: u64,
+    },
+    /// Edit a task's text.
+    Edit {
+        /// Task ID.
+        id: u64,
+        /// New task text.
+        new_text: String,
+    },
+    /// Set a task's priority.
+    Priority {
+        /// Task ID.
+        id: u64,
+        /// Priority level: low, medium, high, critical.
+        level: String,
+    },
+    /// Set or clear a task's category.
+    Category {
+        /// Task ID.
+        id: u64,
+        /// Category name (omit to clear).
+        category: Option<String>,
+    },
+    /// Set or clear a task's due date.
+    Due {
+        /// Task ID.
+        id: u64,
+        /// Due date (YYYY-MM-DD), omit to clear.
+        date: Option<String>,
+    },
+    /// Add a subtask to a task.
+    SubtaskAdd {
+        /// Task ID.
+        id: u64,
+        /// Subtask description.
+        subtask: String,
+    },
+    /// Remove a subtask from a task by its position.
+    SubtaskRemove {
+        /// Task ID.
+        id: u64,
+        /// Subtask position (1-based).
+        index: usize,
+    },
+    /// Search tasks by text substring.
+    Search {
+        /// Search query.
+        query: String,
+        /// Emit JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Filter tasks by criteria.
+    Filter {
+        /// Show only done tasks.
+        #[arg(long, conflicts_with = "pending")]
+        done: bool,
+        /// Show only pending tasks.
+        #[arg(long, conflicts_with = "done")]
+        pending: bool,
+        /// Filter by priority.
+        #[arg(long)]
+        priority: Option<String>,
+        /// Filter by category.
+        #[arg(long)]
+        category: Option<String>,
+        /// Show only overdue tasks.
+        #[arg(long)]
+        overdue: bool,
+        /// Emit JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Sort tasks by a criterion.
+    Sort {
+        /// Criterion: id, text, priority, date, category, done.
+        criterion: String,
+        /// Emit JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Clear tasks (all, or only done with --done).
+    Clear {
+        /// Clear only done tasks.
+        #[arg(long)]
+        done: bool,
+    },
+    /// Show task statistics.
+    Stats,
+    /// Read or write configuration.
+    Config {
+        /// Get all config, or set a single key.
+        #[command(subcommand)]
+        action: ConfigAction,
+    },
 }
 
-fn main() {
+#[derive(Subcommand)]
+enum ConfigAction {
+    /// Show the full configuration.
+    Get,
+    /// Set a config key (default_priority, default_category, color_enabled, date_format).
+    Set { key: String, value: String },
+}
+
+fn main() -> Result<(), TaskyError> {
     control::set_override(true);
 
     let args = Args::parse();
-    let mut tasks = load_tasks();
-    let file = tasks_file(); // Get default file path
+    let file = tasks_file();
+    let mut tasks = load_tasks()?;
+    let mut dirty = false;
+
+    macro_rules! persist {
+        () => {
+            if dirty {
+                save_tasks(&tasks)?;
+            }
+        };
+    }
 
     match args.command {
-        Commands::Add { text, date_string } => {
-            add_task(&mut tasks, text, date_string, &file);
+        Commands::Add {
+            text,
+            date,
+            priority,
+            category,
+        } => {
+            let pr = priority.parse::<Priority>()?;
+            add_task(&mut tasks, text, date, Some(pr), category, &file)?;
+            dirty = true;
         }
-        Commands::List { json } => {
-            if json {
-                list_tasks_json(&tasks);
-            } else {
-                list_tasks(&tasks);
+        Commands::List {
+            done,
+            pending,
+            priority,
+            category,
+            overdue,
+            sort,
+            json,
+        } => {
+            let show_done = match (done, pending) {
+                (true, _) => Some(true),
+                (_, true) => Some(false),
+                _ => None,
+            };
+            let pr = priority
+                .as_deref()
+                .map(|p| p.parse::<Priority>())
+                .transpose()?;
+            list_tasks(
+                &tasks,
+                show_done,
+                pr,
+                category.as_deref(),
+                overdue,
+                Some(&sort),
+                json,
+            )?;
+        }
+        Commands::Done { id } => {
+            done_task(&mut tasks, id, &file)?;
+            dirty = true;
+        }
+        Commands::Undone { id } => {
+            undone_task(&mut tasks, id, &file)?;
+            dirty = true;
+        }
+        Commands::Remove { id } => {
+            remove_task(&mut tasks, id, &file)?;
+            dirty = true;
+        }
+        Commands::Edit { id, new_text } => {
+            edit_task(&mut tasks, id, new_text, &file)?;
+            dirty = true;
+        }
+        Commands::Priority { id, level } => {
+            let pr = level.parse::<Priority>()?;
+            edit_priority(&mut tasks, id, pr, &file)?;
+            dirty = true;
+        }
+        Commands::Category { id, category } => {
+            edit_category(&mut tasks, id, category, &file)?;
+            dirty = true;
+        }
+        Commands::Due { id, date } => {
+            if let Some(ref d) = date {
+                validate_date(d)?;
             }
+            edit_due_date(&mut tasks, id, date, &file)?;
+            dirty = true;
         }
-        Commands::Remove { index } => {
-            remove_task(&mut tasks, index, &file);
+        Commands::SubtaskAdd { id, subtask } => {
+            add_subtask(&mut tasks, id, subtask, &file)?;
+            dirty = true;
         }
-        Commands::Done { index } => {
-            done_task(&mut tasks, index, &file);
+        Commands::SubtaskRemove { id, index } => {
+            remove_subtask(&mut tasks, id, index, &file)?;
+            dirty = true;
         }
-        Commands::Edit { index, new_text } => {
-            edit_task(&mut tasks, index, new_text, &file);
+        Commands::Search { query, json } => {
+            search_tasks(&tasks, &query, json)?;
         }
+        Commands::Filter {
+            done,
+            pending,
+            priority,
+            category,
+            overdue,
+            json,
+        } => {
+            let show_done = match (done, pending) {
+                (true, _) => Some(true),
+                (_, true) => Some(false),
+                _ => None,
+            };
+            let pr = priority
+                .as_deref()
+                .map(|p| p.parse::<Priority>())
+                .transpose()?;
+            filter_tasks(&tasks, show_done, pr, category.as_deref(), overdue, json)?;
+        }
+        Commands::Sort { criterion, json } => {
+            sort_tasks(&tasks, &criterion, json)?;
+        }
+        Commands::Clear { done } => {
+            clear_tasks(&mut tasks, done, &file)?;
+            dirty = true;
+        }
+        Commands::Stats => {
+            stats(&tasks)?;
+        }
+        Commands::Config { action } => match action {
+            ConfigAction::Get => show_config()?,
+            ConfigAction::Set { key, value } => {
+                set_config(&key, &value)?;
+                dirty = true;
+            }
+        },
     }
+
+    persist!();
+    Ok(())
 }

@@ -1,190 +1,176 @@
-# Tasky CLI 🦀
+# Tasky CLI
 
-A simple Rust CLI to manage to-do lists.
+<p align="center">
+  <b>An advanced, production-grade to-do list manager written in Rust</b>
+</p>
 
----
-
-## About
-
-**Tasky CLI** is a lightweight command-line tool written in Rust for managing to-do lists.
-It supports adding, listing, removing, and marking tasks as done, with colorful output and JSON storage.
-
-Designed for beginners, Tasky CLI is ideal for:
-
-- Learning Rust
-- Contributing to open source
-- Organizing tasks on Windows (CMD/PowerShell), Linux, or macOS
-
-See `tasky.txt` for a detailed project overview.
-
-## Why Tasky CLI?
-
-In a world of bloated productivity apps, **Tasky CLI** stays out of your way.
-
-- **Speed:** Add and check tasks in seconds without leaving your terminal.
-- **Context Preservation:** If you're already coding, don't break your flow by switching to a web browser or GUI app.
-- **Privacy & Portability:** Your tasks are stored in a simple `tasks.json` file on your machine. No cloud, no tracking.
-- **Visual Clarity:** Uses high-contrast colors to help you distinguish between pending, completed, and overdue tasks at a glance.
-
-## When to use it?
-
-- **Daily Standups:** Quickly list what you finished yesterday and what's on for today.
-- **Feature Checklists:** Track small sub-tasks during a complex refactor.
-- **Learning Rust:** A perfect project to read and understand how Rust handles CLI arguments and file I/O.
-- **Quick Reminders:** "Pay bills", "Commit changes", or "Buy coffee" — captured in 5 seconds.
-
-## For the Non-CLI Developer
-
-You don't need to be a "terminal wizard" to use Tasky. If you usually avoid the command line, Tasky is the perfect "gateway tool":
-
-- **Human Readable:** Commands are simple English (`add`, `list`, `done`).
-- **Zero Configuration:** Install it, and it just works. No config files to mess with initially.
-- **Bridge the Gap:** It helps you get comfortable with the terminal in a low-stakes, highly productive way.
-- **Scriptable:** Once you're ready, you can easily use it in your own automation scripts or CI/CD pipelines.
+<p align="center">
+  <a href="https://github.com/MrGranday/tasky/actions/workflows/rust.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/MrGranday/tasky/rust.yml?branch=main&label=CI&style=for-the-badge&logo=github-actions" alt="CI" />
+  </a>
+  <a href="https://crates.io/crates/tasky-cli">
+    <img src="https://img.shields.io/crates/v/tasky-cli?style=for-the-badge&logo=rust" alt="Crates.io" />
+  </a>
+  <a href="https://crates.io/crates/tasky-cli">
+    <img src="https://img.shields.io/crates/d/tasky-cli?style=for-the-badge" alt="Downloads" />
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="License" />
+  </a>
+  <a href="https://discord.gg/rust-lang">
+    <img src="https://img.shields.io/discord/100000?style=for-the-badge&logo=discord" alt="Discord" />
+  </a>
+  <br />
+  <a href="https://img.shields.io/badge/rust-1.85+-orange?style=for-the-badge&logo=rust" alt="Rust">
+    <img src="https://img.shields.io/badge/rust-1.85+-orange?style=for-the-badge&logo=rust" />
+  </a>
+  <a href="https://github.com/MrGranday/tasky/issues">
+    <img src="https://img.shields.io/github/issues/MrGranday/tasky?style=for-the-badge&logo=github" alt="Issues" />
+  </a>
+  <a href="https://github.com/MrGranday/tasky/pulls">
+    <img src="https://img.shields.io/github/issues-pr/MrGranday/tasky?style=for-the-badge&logo=github" alt="PRs" />
+  </a>
+</p>
 
 ---
 
-## Features
-
-- **Add tasks:**
-
-  ```bash
-  tasky-cli add "Buy milk"
-  # With due date (YYYY-MM-DD)
-  tasky-cli add "Submit report" "2026-01-15"
-  ```
-
-- **List tasks:** (colorized output, overdue tasks in red)
-
-  ```bash
-  tasky-cli list
-  ```
-
-- **List tasks as JSON:** (plain output for scripts, each task includes its index)
-
-  ```bash
-  tasky-cli list --json
-  # PowerShell
-  tasky-cli list --json | ConvertFrom-Json
-  ```
-
-- **Edit tasks:**
-
-  ```bash
-  tasky-cli edit 0 "Buy oat milk"
-  ```
-
-- **Remove tasks:**
-
-  ```bash
-  tasky-cli remove 0
-  ```
-
-- **Mark tasks as done:**
-
-  ```bash
-  tasky-cli done 0
-  ```
-
-- **JSON storage:** Tasks stored in `tasks.json`
-- **Cross-platform:** Works on CMD, PowerShell, Linux, macOS
-
-**Planned features:**
-
-- Priority tags
+<p align="center">
+  <b>Tasky</b> — manage your tasks without leaving the terminal. Built for Rust learners, maintained like enterprise software.
+</p>
 
 ---
 
-## Installation
+## ✨ Features
 
-### 1. Install Rust
+<table>
+  <tr>
+    <td width="50%"><b>📝 Add tasks</b> with priority, category, due date</td>
+    <td width="50%"><b>🔍 Search</b> tasks by keyword</td>
+  </tr>
+  <tr>
+    <td><b>✅ Done / Undone</b> tasks by ID</td>
+    <td><b>📊 Filter & Sort</b> by status, priority, date, category</td>
+  </tr>
+  <tr>
+    <td><b>🗂️ Subtasks</b> per task (add / remove)</td>
+    <td><b>📦 JSON export</b> (`--json`) for scripting</td>
+  </tr>
+  <tr>
+    <td><b>📈 Statistics</b> (`tasky stats`)</td>
+    <td><b>⚙️ Config</b> (`tasky config get / set`)</td>
+  </tr>
+  <tr>
+    <td><b>🧹 Clear</b> all or done-only tasks</td>
+    <td><b>🎨 Colorized</b> output, overdue highlighting</td>
+  </tr>
+  <tr>
+    <td><b>💾 Atomic writes</b> (temp + rename, no corruption)</td>
+    <td><b>🖥️ Cross-platform</b> Windows CMD / PowerShell / Linux / macOS</td>
+  </tr>
+</table>
 
-Follow the instructions at [rust-lang.org](https://www.rust-lang.org/tools/install) or run:
+## 🚀 Quick Start
 
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+# Install
+cargo install tasky-cli
+
+# Add a task
+tasky-cli add "Submit quarterly report" -p critical -c work -d 2026-12-15
+
+# List pending high-priority tasks as JSON
+tasky-cli list --pending --priority high --json
+
+# Mark task 3 as done
+tasky-cli done 3
+
+# Add a subtask
+tasky-cli subtask-add 2 "write unit tests"
+
+# View statistics
+tasky-cli stats
+
+# Configure default priority
+tasky-cli config set default_priority high
+tasky-cli config get
 ```
 
-- On **Windows**, follow the `rustup-init.exe` prompts.
+## 📦 Installation
 
-### 2. Install Tasky CLI via Cargo
+### From crates.io (recommended)
 
 ```bash
 cargo install tasky-cli
 ```
 
-### 3. Or build from source
+### From source
 
 ```bash
 git clone https://github.com/MrGranday/tasky.git
 cd tasky
-cargo build
-cargo run -- add "Test task"
-cargo run -- list
+cargo build --release
+cargo run -- add "Hello Tasky"
 ```
 
-### 4. Windows CMD color support
+### Windows color support
 
-```bash
+```powershell
 reg add HKCU\Console /v VirtualTerminalLevel /t REG_DWORD /d 1
 ```
 
----
+## 🧱 Project Structure
 
-## Usage
-
-```bash
-# Add a new task
-tasky-cli add "Finish homework"
-
-# Add a task with a due date
-tasky-cli add "Pay bills" "2026-02-01"
-
-# List all tasks
-tasky-cli list
-
-# List all tasks as JSON
-tasky-cli list --json
-
-# Edit a task
-tasky-cli edit 0 "Finish math homework"
-
-# Mark a task as done
-tasky-cli done 0
-
-# Remove a task
-tasky-cli remove 0
+```
+src/
+├── main.rs    # CLI entry point (clap subcommands)
+├── lib.rs     # Public API exports
+├── task.rs    # Domain model (Task, Priority, TaskyError, TaskyResult)
+├── storage.rs # Persistence (atomic writes, config, load/save)
+└── commands.rs # Business logic (every command returns TaskyResult)
+tests/         # Integration tests (one file per command area)
 ```
 
+## 🤝 Contributing
+
+Tasky is a **beginner and intermediate** Rust project maintained to enterprise standards. Every issue carries labels for experience level, type, and priority.
+
+> 🔴 **Red line:** Every pull request must include tests and pass `cargo test`, `cargo clippy --all-targets`, and `cargo fmt`. PRs without tests will not be merged.
+
+### How to contribute
+
+1. Pick an issue from the [Issues tab](https://github.com/MrGranday/tasky/issues) — look for `good first issue`, `help wanted`, `beginner`, `intermediate`, or `advanced`.
+2. Comment to claim it, then fork and branch: `git checkout -b feat/your-feature`
+3. Implement, add tests, run `cargo test`, `cargo clippy`, `cargo fmt`.
+4. Open a PR referencing the issue (e.g., "Closes #42").
+
+Read the full guide: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+### Issue labels
+
+| Group | Labels |
+|-------|--------|
+| Experience | `beginner`, `intermediate`, `advanced`, `good first issue` |
+| Type | `bug`, `enhancement`, `documentation`, `test`, `refactor`, `chore`, `security` |
+| Priority | `priority: low`, `priority: medium`, `priority: high`, `priority: critical` |
+| Status | `help wanted`, `triage` |
+
+## 🛡️ Enterprise Standards
+
+- **Result-based error handling** — no unchecked `unwrap()` on user input
+- **Atomic file writes** — `tasks.json` never left half-written
+- **CI matrix** — Ubuntu + Windows, clippy + fmt enforced
+- **Semantic versioning** — releases via git tags, published to crates.io
+- **Security policy** — see [SECURITY.md](SECURITY.md)
+- **Code of Conduct** — see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+
+## 📄 License
+
+MIT License — see [LICENSE](LICENSE).
+
 ---
 
-## Contributing
-
-Tasky CLI welcomes beginners! We aim for 90%+ beginner contributors.
-
-**Steps to get started:**
-
-1. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for guidance.
-2. Check issues for **good first issue tasks**, such as:
-
-   - Adding a `--done` command
-   - Supporting due dates
-   - Improving documentation
-
-3. Open a pull request — no experience needed! We’ll guide you.
-
----
-
-## License
-
-Tasky CLI is licensed under the **MIT License**.
-
----
-
-## Community
-
-- **Questions:** [GitHub Issues](https://github.com/MrGranday/tasky/issues)
-- **Join discussions:** Rust Discord, r/rust
-- **Share your progress:** Use `#rustlang` or `#tasky` on X (Twitter)
-
-Happy task managing! 🦀
+<p align="center">
+  Built with ❤️ and Rust by <a href="https://github.com/MrGranday">MrGranday</a> •
+  <a href="https://github.com/MrGranday/tasky/issues/new/choose">Open an issue</a> •
+  <a href="https://github.com/MrGranday/tasky/discussions">Discussions</a>
+</p>

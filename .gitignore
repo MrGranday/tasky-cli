@@ -11,3 +11,5 @@ test_remove.json
 
 # Temporary files
 *.rs.bk
+#info 
+info.md

@@ -1,149 +1,303 @@
 # Contributing to Tasky
 
-Thank you for your interest in contributing to **Tasky**, a simple Rust CLI for managing to-do lists! We aim to make this project welcoming to beginners, especially those new to Rust or open-source. Whether you're fixing a typo, adding a feature, or improving documentation, every contribution counts. This guide will help you get started.
+Thank you for your interest in contributing to **Tasky CLI**, an advanced, production-grade to-do list manager written in Rust. Tasky is designed to serve both beginner and intermediate contributors, with a clear progression path from simple documentation fixes to advanced domain modeling, error handling, and performance work.
 
-## Table of Contents
-
-- [Why Contribute?](#why-contribute)
-- [Getting Started](#getting-started)
-- [How to Contribute](#how-to-contribute)
-- [Good First Issues](#good-first-issues)
-- [Code Style and Guidelines](#code-style-and-guidelines)
-- [Community and Support](#community-and-support)
-- [License](#license)
-
-## Why Contribute?
-
-Tasky is designed to be a beginner-friendly project,
-
-- **Learn Rust**: Practice structs, file I/O, CLI parsing, and JSON handling in a small codebase.
-- **Build Your Portfolio**: Your contributions (even small ones!) will be visible on GitHub.
-- **Join a Welcoming Community**: We aim for 90%+ beginner contributors, so you’re in good company.
-- **Make an Impact**: Add features or fixes to a tool people can use in CMD, PowerShell, or any terminal.
-
-No prior open-source experience? No problem! We’ll guide you through your first pull request (PR).
-
-## Getting Started
-
-1. **Install Rust**:
-   - Download and install Rust via [rust-lang.org](https://www.rust-lang.org/):curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-
-On Windows, this runs `rustup-init.exe`. Choose the default `stable` toolchain.
-
-- Verify: `rustc --version` (should show ~1.70.0 or later).
-
-2. **Set Up an Editor**:
-
-- We recommend [VS Code](https://code.visualstudio.com/) with the `rust-analyzer` extension for code completion and error checking.
-
-3. **Clone the Repository**:
-
-- git clone https://github.com/MrGranday/tasky.git
-- cd tasky
-
-4. **Build and Test**:
-
-- Build: `cargo build`
-- Run: `cargo run -- add "Test task"`
-- Test commands: `cargo run -- list` or `cargo run -- remove 0`
-- On Windows, ensure CMD supports colors: `reg add HKCU\Console /v VirtualTerminalLevel /t REG_DWORD /d 1`
-
-## How to Contribute
-
-Follow these steps to submit your first contribution:
-
-1. **Find an Issue**:
-
-- Check the [Issues](https://github.com/MrGranday/tasky/issues) tab on GitHub.
-- Look for issues labeled `good first issue` or `help wanted`—perfect for beginners!
-- If you have an idea, open a new issue to discuss it first.
-
-2. **Fork the Repo**:
-
-- Click the “Fork” button on GitHub to create your own copy.
-- Clone your fork: `git clone https://github.com/yourusername/tasky.git`
-
-3. **Create a Branch**:
-
-- `git checkout -b my-fix-or-feature`
-- Use a descriptive name (e.g., `add-due-dates`).
-
-4. **Make Changes**:
-
-- Edit files in `src/` (e.g., `main.rs` for code, `README.md` for docs).
-- Keep changes small and focused (e.g., one feature or bug fix per PR).
-- Test: `cargo run -- <your-command>` and `cargo test` (if tests exist).
-
-5. **Commit and Push**:
-
-- Commit: `git commit -m "Add due date support"`
-- Push: `git push origin my-fix-or-feature`
-
-6. **Submit a Pull Request**:
-
-- Go to your fork on GitHub and click “Compare & pull request.”
-- Describe your changes clearly (e.g., “Added `--done` command to mark tasks as complete”).
-- Link to the issue you’re addressing (e.g., “Fixes #5”).
-
-7. **Respond to Feedback**:
-
-- Maintainers may suggest changes. Update your branch and push again.
-- Don’t worry—we’re here to help beginners!
-
-**Tips**:
-
-- Run `cargo check` or `cargo clippy` to catch errors early.
-- Keep PRs small to make reviews faster.
-- Ask questions in the issue or PR comments if stuck.
-
-## Good First Issues
-
-Here are examples of beginner-friendly tasks to start with:
-
-- **Documentation**:
-- Fix typos in `README.md` or this file.
-- Add usage examples (e.g., for PowerShell).
-- **Features**:
-- Add priority tags (e.g., `tasky add "Call mom" --priority high`).
-- Add a `clear` command to delete all tasks.
-- Add a `sort` command to sort tasks by due date.
-- Add a `filter` command to show only done/undone tasks.
-- **Output Improvements**:
-- Colorize tasks by priority (e.g., red for high).
-- **Bug Fixes**:
-- Improve error messages (e.g., for invalid indices).
-- Handle file permission errors for `tasks.json`.
-- **Tests**:
-- Write unit tests for new commands using `#[test]`.
-
-Check the [Issues](https://github.com/MrGranday/tasky/issues) tab for specific tasks. Comment on an issue to claim it (e.g., “I’d like to work on this!”).
-
-## Code Style and Guidelines
-
-- **Rust Formatting**: Run `cargo fmt` to auto-format code (follows Rust’s standard style).
-- **Linting**: Use `cargo clippy` to catch common issues.
-- **Commit Messages**: Use clear messages (e.g., “Add `--done` command” or “Fix typo in README”).
-- **Keep It Simple**: Tasky is meant to be minimal. Avoid complex dependencies or features unless discussed.
-- **Testing**: Test your changes in CMD and PowerShell. Ensure `tasks.json` is readable/writable.
-- **Windows Focus**: Ensure features work in CMD (`tasky list`) and PowerShell (`tasky list --json | ConvertFrom-Json` for JSON).
-
-## Community and Support
-
-We’re here to help! If you’re new to Rust or open source:
-
-- **Ask Questions**: Comment on GitHub issues or PRs.
-- **Join the Rust Community**:
-- [Rust Discord](https://discord.gg/rust-lang) (beginner channels).
-- [r/rust on Reddit](https://www.reddit.com/r/rust/).
-- Share your progress on X with #rustlang or #tasky!
-- **Contact Maintainers**: Reach out via GitHub issues for guidance.
-
-No question is too small—beginners are our priority!
-
-## License
-
-By contributing to Tasky, you agree to license your contributions under the [MIT License](LICENSE). This keeps the project open and accessible for everyone.
+This document governs how contributions are made, reviewed, and merged. By contributing, you agree to follow these guidelines.
 
 ---
 
-Happy contributing! Let’s make Tasky a great tool together! 🦀
+## Table of Contents
+
+- [Code of Conduct](#code-of-conduct)
+- [Getting Started](#getting-started)
+- [How to Contribute](#how-to-contribute)
+- [Issue Labels and Triage](#issue-labels-and-triage)
+- [Pull Request Process](#pull-request-process)
+- [Code Review Policy](#code-review-policy)
+- [Code Style and Standards](#code-style-and-standards)
+- [Testing Requirements](#testing-requirements)
+- [Commit Message Convention](#commit-message-convention)
+- [Releases and Versioning](#releases-and-versioning)
+- [Community and Support](#community-and-support)
+- [License](#license)
+
+---
+
+## Code of Conduct
+
+We are committed to fostering a welcoming and inclusive community. Please read and abide by our [Code of Conduct](CODE_OF_CONDUCT.md). Harassment, discrimination, or disruptive behavior will not be tolerated.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- **Rust** (stable toolchain, 1.85 or later): https://rust-lang.org/tools/install
+- **Git**: https://git-scm.com/
+- **Editor**: VS Code with `rust-analyzer` is recommended
+
+### Build and Test Locally
+
+```bash
+# Clone the repository
+git clone https://github.com/MrGranday/tasky.git
+cd tasky
+
+# Build
+cargo build
+
+# Run the full test suite
+cargo test
+
+# Run clippy lints
+cargo clippy --all-targets
+
+# Format code
+cargo fmt
+```
+
+> **Red line:** All contributions must pass `cargo test`, `cargo clippy --all-targets`, and `cargo fmt` before review. Pull requests that fail these checks will not be merged.
+
+---
+
+## How to Contribute
+
+### 1. Find an Issue
+
+Browse the [Issues](https://github.com/MrGranday/tasky/issues) tab. Issues are tagged with labels indicating experience level and type:
+
+| Label | Meaning |
+|-------|---------|
+| `good first issue` | Beginner-friendly; ideal for first-time contributors |
+| `beginner` | Basic Rust, simple CLI or docs work |
+| `intermediate` | Requires structs, Result handling, file I/O, testing |
+| `advanced` | Complex domain modeling, performance, architecture |
+| `bug` | Something is broken |
+| `enhancement` | New feature or improvement |
+| `documentation` | Docs-only change |
+
+Comment on an issue to claim it (e.g., "I'd like to work on this"). A maintainer will assign it to you.
+
+### 2. Fork and Branch
+
+```bash
+# Fork on GitHub, then clone your fork
+git clone https://github.com/YOUR_USERNAME/tasky.git
+cd tasky
+
+# Create a descriptive branch
+git checkout -b feat/add-subtask-support
+# or: git checkout -b fix/remove-index-panic
+```
+
+Branch naming convention: `<type>/<short-description>` where `type` is `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, or `security`.
+
+### 3. Make Changes
+
+- Keep changes small and focused (one feature or bug fix per PR).
+- Follow the [Code Style and Standards](#code-style-and-standards).
+- Add or update tests for every change.
+- Update documentation (`README.md`, `CONTRIBUTING.md`) when user-facing behavior changes.
+- Ensure every issue you close has a corresponding test case (red line rule).
+
+### 4. Commit
+
+Use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```bash
+git commit -m "feat: add subtask add/remove commands"
+git commit -m "fix: validate due date before persisting"
+git commit -m "docs: update contributing guide with PR template"
+git commit -m "test: add integration tests for filter command"
+```
+
+### 5. Submit a Pull Request
+
+1. Push your branch: `git push origin feat/add-subtask-support`
+2. Open a pull request against `main`.
+3. Use the PR template. Link the issue you're addressing (e.g., "Closes #42").
+4. Ensure CI passes (build, clippy, tests on Ubuntu and Windows).
+
+### 6. Respond to Review
+
+Maintainers will review your PR. Address all review comments, push updates, and re-request review. Do not force-push after review has started unless asked.
+
+---
+
+## Issue Labels and Triage
+
+Every issue **must** be tagged. Untagged issues will be labeled `triage` and may be closed if not addressed within 14 days.
+
+### Experience Level Labels
+
+- `beginner` — New to Rust/open source; small, well-scoped tasks
+- `intermediate` — Comfortable with Rust ownership, `Result`, modules, and tests
+- `advanced` — Complex architecture, unsafe code, performance, API design
+
+### Type Labels
+
+- `bug` — Incorrect behavior or crash
+- `enhancement` — New capability
+- `documentation` — Docs only
+- `test` — Test coverage additions
+- `performance` — Speed or memory improvements
+- `security` — Vulnerability or security hardening
+
+### Priority Labels
+
+- `priority: low`, `priority: medium`, `priority: high`, `priority: critical`
+
+---
+
+## Pull Request Process
+
+### Checklist
+
+Before submitting, ensure:
+
+- [ ] Branch is up to date with `main`
+- [ ] `cargo fmt` applied
+- [ ] `cargo clippy --all-targets` clean (no new warnings)
+- [ ] `cargo test` passes
+- [ ] At least one test added or updated for the change
+- [ ] Documentation updated if user-facing
+- [ ] PR references the issue (e.g., "Closes #12")
+- [ ] Commit messages follow Conventional Commits
+
+### Review Criteria
+
+Reviewers evaluate:
+
+1. Correctness — does it solve the issue without regressions?
+2. Safety — proper `Result` handling, no unchecked `unwrap()` on user input
+3. Idiomatic Rust — ownership, error propagation, avoid unnecessary cloning
+4. Tests — coverage of happy path and error cases
+5. Documentation — README/CONTRIBUTING updated as needed
+
+### Merge Requirements
+
+- At least one maintainer approval
+- All CI checks passing
+- No merge conflicts
+- Linked issue resolved or referenced
+
+---
+
+## Code Review Policy
+
+- Reviews are constructive and respectful.
+- Authors respond to review comments within 7 days; stale PRs may be closed.
+- Maintainers have final say on merge decisions.
+- Security-related PRs require two maintainer approvals.
+
+---
+
+## Code Style and Standards
+
+### Rust
+
+- Run `cargo fmt` before committing (default Rust style).
+- Run `cargo clippy --all-targets`; address all warnings.
+- Prefer `Result` propagation (`?`) over `unwrap()`/`expect()` on user-facing paths.
+- Use `TaskyResult<T>` and `TaskyError` from `tasky_cli::task` for domain errors.
+- Avoid cloning large structures where borrowing suffices.
+- Document all public items with `///` doc comments.
+
+### File Layout
+
+```
+src/
+  main.rs        # CLI entry point (clap subcommands)
+  lib.rs         # Public exports
+  task.rs        # Domain model (Task, Priority, TaskyError, TaskyResult)
+  storage.rs     # Persistence (atomic writes, config, load/save)
+  commands.rs    # Business logic (all commands return TaskyResult)
+tests/
+  *.rs           # Integration tests (one file per command area)
+```
+
+---
+
+## Testing Requirements
+
+**Every change must include tests.** This is non-negotiable (the "red line" rule).
+
+- **Unit tests** live alongside the code in `#[cfg(test)] mod tests`.
+- **Integration tests** live in `tests/` and exercise commands end-to-end against temp JSON files.
+- Test happy paths, error paths (invalid IDs, empty text, bad dates), and edge cases.
+- Clean up temp files after each test.
+- Use deterministic temp file names to avoid parallel test conflicts.
+
+Run tests with:
+
+```bash
+cargo test
+```
+
+---
+
+## Commit Message Convention
+
+Tasky uses [Conventional Commits](https://www.conventionalcommits.org/). Format:
+
+```
+<type>[optional scope]: <description>
+```
+
+Types:
+
+- `feat` — new feature
+- `fix` — bug fix
+- `docs` — documentation only
+- `test` — adding or correcting tests
+- `refactor` — code change that neither fixes a bug nor adds a feature
+- `perf` — performance improvement
+- `chore` — build/tooling/maintenance
+- `security` — security fix
+
+Examples:
+
+```
+feat: add subtask add/remove commands
+fix(cli): validate due date format before persisting
+docs: update contributing guide with PR template
+test(commands): add integration tests for filter command
+```
+
+---
+
+## Releases and Versioning
+
+Tasky follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
+
+- Releases are triggered by pushing a `v*.*.*` tag.
+- GitHub Actions builds, tests, and publishes to crates.io on tag push.
+- Changelog entries are added to `CHANGELOG.md` (keep a `Unreleased` section).
+
+---
+
+## Community and Support
+
+- **Questions:** [GitHub Discussions](https://github.com/MrGranday/tasky/discussions)
+- **Bugs/Features:** [GitHub Issues](https://github.com/MrGranday/tasky/issues)
+- **Rust Community:** [Rust Discord](https://discord.gg/rust-lang), [r/rust](https://reddit.com/r/rust/)
+- **Social:** Share progress with `#rustlang` or `#tasky`
+
+No question is too small. Maintainers review issues and PRs regularly.
+
+---
+
+## License
+
+By contributing to Tasky, you agree to license your contributions under the [MIT License](LICENSE).
+
+---
+
+## Appendix: Red Line Rules
+
+1. **Tests required:** Every feature or bug fix must include a test case.
+2. **CI green:** `cargo test`, `cargo clippy --all-targets`, and `cargo fmt` must pass.
+3. **Issue-linked:** Every PR must reference the issue it resolves.
+4. **No unchecked unwraps:** User input must be handled via `Result`, not `unwrap()`/`expect()`.
+5. **Documentation updated:** User-facing changes require README/CONTRIBUTING updates.

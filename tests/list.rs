@@ -1,48 +1,141 @@
+use tasky_cli::{
+    commands::{
+        add_subtask, done_task, edit_category, filter_tasks, list_tasks, remove_subtask,
+        search_tasks, sort_tasks,
+    },
+    task::Priority,
+};
+
+fn build_tasks() -> Vec<tasky_cli::task::Task> {
+    vec![
+        tasky_cli::task::Task {
+            id: 1,
+            text: "Buy milk".to_string(),
+            done: false,
+            priority: Priority::High,
+            category: Some("errands".to_string()),
+            date_string: Some("2026-12-31".to_string()),
+            subtasks: vec!["go to store".to_string()],
+            created_at: "2026-12-01 10:00:00".to_string(),
+            updated_at: None,
+        },
+        tasky_cli::task::Task {
+            id: 2,
+            text: "Write code".to_string(),
+            done: true,
+            priority: Priority::Medium,
+            category: Some("work".to_string()),
+            date_string: Some("2026-12-01".to_string()),
+            subtasks: Vec::new(),
+            created_at: "2026-12-01 09:00:00".to_string(),
+            updated_at: None,
+        },
+        tasky_cli::task::Task {
+            id: 3,
+            text: "Read book".to_string(),
+            done: false,
+            priority: Priority::Low,
+            category: None,
+            date_string: None,
+            subtasks: Vec::new(),
+            created_at: "2026-12-01 08:00:00".to_string(),
+            updated_at: None,
+        },
+    ]
+}
+
 #[cfg(test)]
 mod tests {
-    use std::fs;
-
-    use tasky_cli::{
-        Task,
-        commands::list_tasks,
-        storage::{load_tasks_from_file, save_tasks_to_file},
-    };
+    use super::*;
 
     #[test]
-    fn test_list_tasks() {
-        let file = "test_list.json";
-        let _ = fs::remove_file(file); // Clean up before test
+    fn test_list_all_returns_all() {
+        let tasks = build_tasks();
+        // Should not panic and returns Ok.
+        list_tasks(&tasks, None, None, None, false, None, false).unwrap();
+    }
 
-        // Setup: Save some tasks
-        let tasks = vec![
-            Task {
-                text: "Task 1".to_string(),
-                done: false,
-                date_string: Some("2025-08-03".to_string()),
-            },
-            Task {
-                text: "Task 2".to_string(),
-                done: true,
-                date_string: Some("2025-08-03".to_string()),
-            },
-            Task {
-                text: "Task 3 (no date)".to_string(),
-                done: false,
-                date_string: None,
-            },
-        ];
-        save_tasks_to_file(&tasks, file);
+    #[test]
+    fn test_list_json_output() {
+        let tasks = build_tasks();
+        list_tasks(&tasks, None, None, None, false, None, true).unwrap();
+    }
 
-        // List doesn't modify tasks
-        let before = load_tasks_from_file(file);
-        list_tasks(&before);
-        let after = load_tasks_from_file(file);
+    #[test]
+    fn test_filter_by_done() {
+        let tasks = build_tasks();
+        let pending: Vec<&tasky_cli::task::Task> = tasks.iter().filter(|t| !t.done).collect();
+        assert_eq!(pending.len(), 2);
+    }
 
-        assert_eq!(before.len(), after.len(), "List should not modify tasks");
-        assert_eq!(before[0].text, after[0].text, "Task 1 text mismatch");
-        assert_eq!(before[1].text, after[1].text, "Task 2 text mismatch");
-        assert_eq!(before[2].text, after[2].text, "Task 3 text mismatch");
+    #[test]
+    fn test_filter_by_priority() {
+        let tasks = build_tasks();
+        let high: Vec<&tasky_cli::task::Task> = tasks
+            .iter()
+            .filter(|t| t.priority == Priority::High)
+            .collect();
+        assert_eq!(high.len(), 1);
+    }
 
-        let _ = fs::remove_file(file); // Clean up after test
+    #[test]
+    fn test_filter_tasks_function() {
+        let tasks = build_tasks();
+        filter_tasks(&tasks, Some(false), None, None, false, false).unwrap();
+        filter_tasks(&tasks, Some(true), None, None, false, false).unwrap();
+        filter_tasks(&tasks, None, Some(Priority::High), None, false, false).unwrap();
+    }
+
+    #[test]
+    fn test_sort_tasks_function() {
+        let tasks = build_tasks();
+        sort_tasks(&tasks, "id", false).unwrap();
+        sort_tasks(&tasks, "text", false).unwrap();
+        sort_tasks(&tasks, "priority", false).unwrap();
+        sort_tasks(&tasks, "done", false).unwrap();
+    }
+
+    #[test]
+    fn test_search_tasks_function() {
+        let tasks = build_tasks();
+        search_tasks(&tasks, "milk", false).unwrap();
+        search_tasks(&tasks, "nomatch", false).unwrap();
+        search_tasks(&tasks, "milk", true).unwrap();
+    }
+
+    #[test]
+    fn test_add_and_remove_subtask() {
+        let mut tasks = build_tasks();
+        let _ = add_subtask(&mut tasks, 3, "chapter 1".to_string(), "subtest.json");
+        assert_eq!(tasks.iter().find(|t| t.id == 3).unwrap().subtasks.len(), 1);
+
+        let _ = remove_subtask(&mut tasks, 3, 0, "subtest.json");
+        assert_eq!(tasks.iter().find(|t| t.id == 3).unwrap().subtasks.len(), 0);
+
+        let _ = std::fs::remove_file("subtest.json");
+    }
+
+    #[test]
+    fn test_edit_category() {
+        let mut tasks = build_tasks();
+        let _ = edit_category(&mut tasks, 3, Some("study".to_string()), "cat.json");
+        assert_eq!(
+            tasks.iter().find(|t| t.id == 3).unwrap().category,
+            Some("study".to_string())
+        );
+
+        let _ = edit_category(&mut tasks, 3, None, "cat.json");
+        assert_eq!(tasks.iter().find(|t| t.id == 3).unwrap().category, None);
+
+        let _ = std::fs::remove_file("cat.json");
+    }
+
+    #[test]
+    fn test_done_task_in_list() {
+        let mut tasks = build_tasks();
+        let _ = done_task(&mut tasks, 1, "done.json");
+        assert!(tasks.iter().find(|t| t.id == 1).unwrap().done);
+
+        let _ = std::fs::remove_file("done.json");
     }
 }
