@@ -4,20 +4,32 @@ mod tests {
     use std::path::PathBuf;
     use std::process::Command;
 
-    use serde_json::{Value, json};
-    use tasky_cli::{Task, commands::tasks_to_json, storage::save_tasks_to_file};
+    use serde_json::Value;
+    use tasky_cli::{Priority, Task, storage::save_tasks_to_file};
 
     fn sample_tasks() -> Vec<Task> {
         vec![
             Task {
+                id: 1,
                 text: "Task 1".to_string(),
                 done: false,
+                priority: Priority::High,
+                category: Some("work".to_string()),
                 date_string: Some("2025-08-03".to_string()),
+                subtasks: Vec::new(),
+                created_at: "2025-08-01 10:00:00".to_string(),
+                updated_at: None,
             },
             Task {
+                id: 2,
                 text: "Task \"2\"".to_string(),
                 done: true,
+                priority: Priority::Medium,
+                category: None,
                 date_string: None,
+                subtasks: Vec::new(),
+                created_at: "2025-08-01 11:00:00".to_string(),
+                updated_at: None,
             },
         ]
     }
@@ -31,7 +43,8 @@ mod tests {
 
         if let Some(tasks) = tasks {
             let file = dir.join("tasks.json");
-            save_tasks_to_file(tasks, file.to_str().expect("Non UTF-8 temp path"));
+            save_tasks_to_file(tasks, file.to_str().expect("Non UTF-8 temp path"))
+                .expect("Failed to save tasks");
         }
 
         let output = Command::new(env!("CARGO_BIN_EXE_tasky-cli"))
@@ -47,37 +60,6 @@ mod tests {
     }
 
     #[test]
-    fn test_tasks_to_json() {
-        let parsed: Value =
-            serde_json::from_str(&tasks_to_json(&sample_tasks())).expect("Expected valid JSON");
-
-        assert_eq!(
-            parsed,
-            json!([
-                {
-                    "index": 0,
-                    "text": "Task 1",
-                    "done": false,
-                    "date_string": "2025-08-03"
-                },
-                {
-                    "index": 1,
-                    "text": "Task \"2\"",
-                    "done": true,
-                    "date_string": null
-                }
-            ])
-        );
-    }
-
-    #[test]
-    fn test_tasks_to_json_empty() {
-        let parsed: Value = serde_json::from_str(&tasks_to_json(&[])).expect("Expected valid JSON");
-
-        assert_eq!(parsed, json!([]), "No tasks should give an empty array");
-    }
-
-    #[test]
     fn test_list_json_command() {
         let tasks = sample_tasks();
         let stdout = run_list_json("tasky_test_list_json", Some(&tasks));
@@ -90,10 +72,11 @@ mod tests {
         let parsed: Value = serde_json::from_str(&stdout).expect("Expected valid JSON");
         let listed = parsed.as_array().expect("Expected a JSON array");
         assert_eq!(listed.len(), 2, "Expected both tasks");
-        assert_eq!(listed[0]["index"], 0);
+        assert_eq!(listed[0]["id"], 1);
         assert_eq!(listed[0]["text"], "Task 1");
         assert_eq!(listed[0]["date_string"], "2025-08-03");
-        assert_eq!(listed[1]["index"], 1);
+        assert_eq!(listed[0]["category"], "work");
+        assert_eq!(listed[1]["id"], 2);
         assert_eq!(listed[1]["done"], true);
         assert!(listed[1]["date_string"].is_null(), "Expected no due date");
     }
@@ -103,6 +86,10 @@ mod tests {
         let stdout = run_list_json("tasky_test_list_json_empty", None);
 
         let parsed: Value = serde_json::from_str(&stdout).expect("Expected valid JSON");
-        assert_eq!(parsed, json!([]), "No tasks should give an empty array");
+        assert_eq!(
+            parsed,
+            serde_json::json!([]),
+            "No tasks should give an empty array"
+        );
     }
 }
