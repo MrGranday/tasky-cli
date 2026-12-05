@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Global `--no-color` flag to disable colored output, in addition to the
   existing `NO_COLOR` environment variable and `color_enabled = false` config.
+- Command aliases `ls`, `do`, `undo`, `rm` for `list`, `done`, `undone`, `remove`;
+  aliases are shown in `--help`.
 
 ### Planned
 
