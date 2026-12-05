@@ -147,7 +147,8 @@ Tasky is a **beginner and intermediate** Rust project maintained to enterprise s
 3. Implement, add tests, run `cargo test`, `cargo clippy`, `cargo fmt`.
 4. Open a PR referencing the issue (e.g., "Closes #42").
 
-Read the full guide: [CONTRIBUTING.md](CONTRIBUTING.md).
+New here? Start with the pinned [welcome issue #136](https://github.com/MrGranday/tasky-cli/issues/136)
+and the full guide: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Community and project documents:
 

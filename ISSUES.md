@@ -7,6 +7,9 @@ This registry documents the label taxonomy, the contributor tracks, and the
 current roadmap. Every open issue is tagged with **experience level**, **type**,
 and **priority** so contributors can find work that matches their skill level.
 
+> **New here?** Start with the pinned
+> [welcome issue #136](https://github.com/MrGranday/tasky-cli/issues/136).
+
 > **Red line:** Every pull request that resolves an issue must add a test case
 > and reference the issue number (for example, `Closes #42`). PRs without tests
 > are not merged. See [CONTRIBUTING.md](CONTRIBUTING.md).
