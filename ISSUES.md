@@ -1,82 +1,173 @@
-# Tasky Issues Registry
+# Tasky Issue Registry
 
-This registry lists the tagged issues for Tasky CLI. Every issue carries labels for **experience level**, **type**, and **priority**. Use this file to find work to contribute to, and update the status as issues are claimed, in progress, or resolved.
+The **GitHub issue tracker is the source of truth** for all work:
+<https://github.com/MrGranday/tasky-cli/issues>
 
-> **Red line:** Every issue resolved via a pull request must include a test case and reference the issue number.
+This registry documents the label taxonomy, the contributor tracks, and the
+current roadmap. Every open issue is tagged with **experience level**, **type**,
+and **priority** so contributors can find work that matches their skill level.
 
-## Label Legend
+> **Red line:** Every pull request that resolves an issue must add a test case
+> and reference the issue number (for example, `Closes #42`). PRs without tests
+> are not merged. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-| Label | Meaning |
-|-------|---------|
-| `beginner` | New to Rust/open source; small, well-scoped |
-| `intermediate` | Comfortable with Rust ownership, `Result`, modules, tests |
-| `advanced` | Complex domain modeling, performance, architecture |
-| `bug` | Incorrect behavior or crash |
-| `enhancement` | New capability |
-| `documentation` | Docs only |
-| `test` | Test coverage additions |
-| `priority: low | medium | high | critical` | Issue priority |
-| `good first issue` | Ideal first contribution |
-| `help wanted` | Needs a contributor |
-| `triage` | Not yet prioritized |
+## Live filtered views
 
-## Open Issues
+| Track | Link |
+|-------|------|
+| Beginner | <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Abeginner> |
+| Intermediate | <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Aintermediate> |
+| Advanced | <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Aadvanced> |
+| Good first issue | <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22> |
+| Help wanted | <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22> |
+| Bugs | <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Abug> |
+| Security | <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Asecurity> |
 
-### Beginner
+## Label taxonomy
 
-| # | Title | Type | Priority | Status |
-|---|-------|------|----------|--------|
-| 1 | Fix typo in README "beginner-friendly" | documentation | low | open |
-| 2 | Add Windows PowerShell usage examples | documentation | low | open |
-| 3 | Add `--json` flag to `list` command | enhancement | low | open |
-| 4 | Improve error message for invalid task index | bug | low | open |
+Every issue carries at least one label from each group below.
 
-### Intermediate
+| Group | Labels |
+|-------|--------|
+| Experience | `beginner`, `intermediate`, `advanced` |
+| Type | `bug`, `enhancement`, `documentation`, `test`, `refactor`, `chore`, `performance`, `security` |
+| Priority | `priority: low`, `priority: medium`, `priority: high`, `priority: critical` |
+| Status | `good first issue`, `help wanted`, `triage` |
+| Area | `cli`, `api`, `persistence`, `tui`, `release`, `dependencies`, `CI/CD` |
+| Scope | `epic` (tracks a multi-issue workstream) |
 
-| # | Title | Type | Priority | Status |
-|---|-------|------|----------|--------|
-| 5 | Add priority tags (`--priority low\|medium\|high\|critical`) | enhancement | medium | open |
-| 6 | Add `clear` command (all or done only) | enhancement | medium | open |
-| 7 | Add `sort` command (by id, text, priority, date, category, done) | enhancement | medium | open |
-| 8 | Add `filter` command (done/pending/priority/category/overdue) | enhancement | medium | open |
-| 9 | Add `search` command (substring match on task text) | enhancement | medium | open |
-| 10 | Add config file (`tasky-cli config get/set`) | enhancement | medium | open |
-| 11 | Atomic writes for `tasks.json` (temp file + rename) | bug | high | open |
-| 12 | Add unit tests for all commands | test | high | open |
-| 13 | Validate due date format (`YYYY-MM-DD`) | bug | medium | open |
+## Contributor tracks
 
-### Advanced
+### Beginner — first pull request
 
-| # | Title | Type | Priority | Status |
-|---|-------|------|----------|--------|
-| 14 | Add subtasks (add/remove per task) | enhancement | high | open |
-| 15 | Add categories with filtering | enhancement | medium | open |
-| 16 | Task statistics (`tasky-cli stats`) | enhancement | low | open |
-| 17 | Result-based error handling (`TaskyError`, `TaskyResult`) | refactor | critical | open |
-| 18 | Custom domain model with IDs, timestamps, `Priority` enum | refactor | critical | open |
-| 19 | CI matrix: Ubuntu + Windows, clippy + fmt check | chore | medium | open |
-| 20 | Enterprise contributing guide + issue templates | documentation | high | open |
+Small, well-scoped issues that teach the codebase, clap, tests, and the PR
+process.
 
-## Resolved Issues
+- #22 Add a global `--quiet` flag
+- #23 Respect `NO_COLOR` and add `--no-color`
+- #24 Add command aliases (`ls`, `rm`, `do`, `undo`)
+- #25 First-run onboarding message
+- #26 `list --limit <N>`
+- #27 `list --reverse`
+- #28 Normalize and validate text/category input
+- #29 `config unset <key>`
+- #30 Document every command and flag
+- #31 Integration tests for `--help` and `--version`
+- #32 `stats --json`
+- #2 JSON output for PowerShell
+- #9 Task priorities
+- #12 Colors and icons
 
-| # | Title | Type | Level | PR | Status |
-|---|-------|------|-------|----|--------|
-| — | — | — | — | — | — |
+### Intermediate — real features and bug fixes
 
-## How to Use
+Requires ownership, `Result` handling, file I/O, and integration testing.
 
-1. Pick an issue marked `open` with `help wanted` or comment to claim it.
-2. Create a branch: `git checkout -b <type>/<short-desc>`.
-3. Implement, add tests, run `cargo test`, `cargo clippy`, `cargo fmt`.
-4. Open a PR referencing the issue (e.g., "Closes #5").
-5. A maintainer reviews and merges; update this registry status to `resolved`.
+- #33 OS application-data directory
+- #34 Advisory file locking
+- #35 Fix `clear_tasks` `retain` logic
+- #36 Fix duplicate-ID assignment
+- #37 Durable, cross-platform atomic writes
+- #38 Date parsing with `NaiveDate` and local time
+- #39 `tasky agenda`
+- #40 `tasky import` / `tasky export`
+- #41 Task tags
+- #42 Per-subtask completion
+- #43 Task notes
+- #44 `tasky undo` history
+- #45 `tasky archive`
+- #46 Structured logging with `tracing`
+- #47 Error codes and exit codes
+- #48 Fuzzy search
+- #49 Batch operations
+- #50 `tasky review`
+- #51 Configuration precedence
+- #52 Stats trends
+- #53 Due times and timezones
+- #54 Task dependencies
+- #55 Recurring tasks
+- #56 `tasky doctor`
+- #57 Schema version and migrations
+- #79 Corrupted JSON robustness tests
+- #80 CLI snapshot / e2e tests
+- #82 ANSI/control character sanitization
+- #83 `--format` on every command
+- #84 Interactive `$EDITOR` edit
+- #10 Export and import tasks
+- #11 Search and filter tasks
+- #14 Config file support
+- #15 Unit and integration tests
+- #16 CI for Windows, Linux, macOS
 
-## How to Tag a New Issue
+### Advanced — architecture and platform work
 
-When opening an issue on GitHub, apply at least one label from each group:
+Complex domain modeling, performance, security, and cross-cutting design.
 
-- **Level:** `beginner` / `intermediate` / `advanced`
-- **Type:** `bug` / `enhancement` / `documentation` / `test` / `refactor` / `chore`
-- **Priority:** `priority: low` / `priority: medium` / `priority: high` / `priority: critical`
+- #58 `TaskRepository` trait and decoupled storage (epic)
+- #59 `thiserror` + `anyhow` boundary
+- #60 SQLite storage with migrations (epic)
+- #61 Crash-safe write-ahead journal
+- #62 Encryption at rest
+- #63 Pluggable sync backends (epic)
+- #64 Interactive TUI with ratatui (epic)
+- #65 Local daemon and JSON-RPC API (epic)
+- #66 Property-based tests with proptest
+- #67 Fuzzing with cargo-fuzz
+- #68 Criterion benchmarks
+- #69 Mutation testing and coverage gate
+- #70 Supply-chain hardening
+- #71 Release automation
+- #72 Man pages and shell completions
+- #73 MSRV policy and cargo-hack matrix
+- #74 mdBook docs site and ADRs
+- #75 WebAssembly playground
+- #76 Internationalization
+- #77 Sandboxed WASM plugins (epic)
+- #78 Filesystem permission and symlink hardening
+- #13 Interactive mode (TUI)
 
-Use the appropriate issue template in `.github/ISSUE_TEMPLATE/`.
+## Epics
+
+Epics group related work and are the right entry point if you want to own a
+larger workstream.
+
+| Issue | Workstream |
+|-------|------------|
+| #58 | Storage abstraction (`TaskRepository`) |
+| #60 | SQLite backend and migrations |
+| #63 | Multi-machine sync |
+| #64 | Terminal UI |
+| #65 | Local daemon / HTTP API |
+| #77 | WASM plugin system |
+
+## Already shipped in 0.5.0
+
+These capabilities are implemented and covered by tests. The historical issues
+remain linked for context; open follow-ups are the issues listed above.
+
+| Capability | Status |
+|------------|--------|
+| Priorities, categories, due dates | Shipped |
+| Subtasks (add/remove) | Shipped |
+| Search, filter, sort, stats | Shipped |
+| JSON output (`--json`) | Shipped |
+| Config file (`get`/`set`) | Shipped |
+| Atomic writes | Shipped (hardening tracked in #37) |
+| Result-based error handling | Shipped (extended in #59) |
+| Unit and integration test suite | Shipped (extended in #79/#80) |
+| CI on Ubuntu and Windows | Shipped (macOS tracked in #16) |
+| Issue/PR templates, security policy, code of conduct | Shipped |
+
+## How to claim an issue
+
+1. Pick an open issue and comment with your plan (for example, "I'd like to work on this").
+2. A maintainer assigns it to you to avoid duplicate work.
+3. Create a branch: `git checkout -b <type>/<short-description>`.
+4. Implement the change and add tests.
+5. Run `cargo fmt`, `cargo clippy --all-targets`, and `cargo test`.
+6. Open a PR that references the issue (`Closes #<number>`).
+
+## Opening a new issue
+
+Use the templates in `.github/ISSUE_TEMPLATE/` and apply at least one label
+from each group: experience level, type, and priority. Untagged issues are
+labeled `triage`.

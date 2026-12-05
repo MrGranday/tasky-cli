@@ -1,7 +1,7 @@
 Tasky - A Simple Rust CLI to Manage To-Do Lists
 ==============================================
 
-Repository: https://github.com/MrGranday/tasky
+Repository: https://github.com/MrGranday/tasky-cli
 Author: MrGranday
 License: MIT License
 Last Updated: January 2, 2026
@@ -33,7 +33,7 @@ Installation
    - Verify: `rustc --version` (should show ~1.70.0 or later).
 2. Clone the repository:
    ```
-   git clone https://github.com/MrGranday/tasky.git
+   git clone https://github.com/MrGranday/tasky-cli.git
    cd tasky
    ```
 3. Build and run:
@@ -65,7 +65,7 @@ Contributing
 ------------
 Tasky is designed to be beginner-friendly, with a small codebase (~100-200 lines) and clear tasks. We aim for 90%+ beginner contributors, like Rust’s eza project. To get started:
 - Check [CONTRIBUTING.md](CONTRIBUTING.md) for detailed steps.
-- Look for `good first issue` labels on GitHub: https://github.com/MrGranday/tasky/issues
+- Look for `good first issue` labels on GitHub: https://github.com/MrGranday/tasky-cli/issues
 - Example tasks:
   - Add priority tags (e.g., `tasky add "Call mom" --priority high`)
   - Add a `clear` command
@@ -81,7 +81,7 @@ Development
 
 Community
 ---------
-- Ask questions on GitHub issues: https://github.com/MrGranday/tasky/issues
+- Ask questions on GitHub issues: https://github.com/MrGranday/tasky-cli/issues
 - Join the Rust community:
   - Rust Discord: https://discord.gg/rust-lang (beginner channels)
   - r/rust on Reddit: https://www.reddit.com/r/rust/

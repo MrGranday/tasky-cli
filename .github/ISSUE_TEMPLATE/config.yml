@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Tasky CLI Project Board
-    url: https://github.com/MrGranday/tasky/projects
+    url: https://github.com/MrGranday/tasky-cli/projects
     about: View the project roadmap and planned milestones.
   - name: Security Advisory
-    url: https://github.com/MrGranday/tasky/security/advisories/new
+    url: https://github.com/MrGranday/tasky-cli/security/advisories/new
     about: Report a security vulnerability privately.

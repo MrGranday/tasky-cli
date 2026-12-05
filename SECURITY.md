@@ -13,7 +13,7 @@ Tasky CLI is a local, offline command-line tool. It does not make network reques
 
 If you discover a security issue (e.g., arbitrary file write, path traversal, or denial of service via malformed input), please report it privately:
 
-1. Open a [Security Advisory](https://github.com/MrGranday/tasky/security/advisories/new) on GitHub, **or**
+1. Open a [Security Advisory](https://github.com/MrGranday/tasky-cli/security/advisories/new) on GitHub, **or**
 2. Email the maintainer directly.
 
 Do **not** open a public issue for security vulnerabilities.

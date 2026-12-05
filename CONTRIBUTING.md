@@ -41,7 +41,7 @@ We are committed to fostering a welcoming and inclusive community. Please read a
 
 ```bash
 # Clone the repository
-git clone https://github.com/MrGranday/tasky.git
+git clone https://github.com/MrGranday/tasky-cli.git
 cd tasky
 
 # Build
@@ -65,7 +65,7 @@ cargo fmt
 
 ### 1. Find an Issue
 
-Browse the [Issues](https://github.com/MrGranday/tasky/issues) tab. Issues are tagged with labels indicating experience level and type:
+Browse the [Issues](https://github.com/MrGranday/tasky-cli/issues) tab. Issues are tagged with labels indicating experience level and type:
 
 | Label | Meaning |
 |-------|---------|
@@ -279,8 +279,8 @@ Tasky follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 
 ## Community and Support
 
-- **Questions:** [GitHub Discussions](https://github.com/MrGranday/tasky/discussions)
-- **Bugs/Features:** [GitHub Issues](https://github.com/MrGranday/tasky/issues)
+- **Questions:** [GitHub Discussions](https://github.com/MrGranday/tasky-cli/discussions)
+- **Bugs/Features:** [GitHub Issues](https://github.com/MrGranday/tasky-cli/issues)
 - **Rust Community:** [Rust Discord](https://discord.gg/rust-lang), [r/rust](https://reddit.com/r/rust/)
 - **Social:** Share progress with `#rustlang` or `#tasky`
 

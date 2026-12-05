@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MrGranday/tasky/actions/workflows/rust.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/MrGranday/tasky/rust.yml?branch=main&label=CI&style=for-the-badge&logo=github-actions" alt="CI" />
+  <a href="https://github.com/MrGranday/tasky-cli/actions/workflows/rust.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/MrGranday/tasky-cli/rust.yml?branch=main&label=CI&style=for-the-badge&logo=github-actions" alt="CI" />
   </a>
   <a href="https://crates.io/crates/tasky-cli">
     <img src="https://img.shields.io/crates/v/tasky-cli?style=for-the-badge&logo=rust" alt="Crates.io" />
@@ -24,11 +24,11 @@
   <a href="https://img.shields.io/badge/rust-1.85+-orange?style=for-the-badge&logo=rust" alt="Rust">
     <img src="https://img.shields.io/badge/rust-1.85+-orange?style=for-the-badge&logo=rust" />
   </a>
-  <a href="https://github.com/MrGranday/tasky/issues">
-    <img src="https://img.shields.io/github/issues/MrGranday/tasky?style=for-the-badge&logo=github" alt="Issues" />
+  <a href="https://github.com/MrGranday/tasky-cli/issues">
+    <img src="https://img.shields.io/github/issues/MrGranday/tasky-cli?style=for-the-badge&logo=github" alt="Issues" />
   </a>
-  <a href="https://github.com/MrGranday/tasky/pulls">
-    <img src="https://img.shields.io/github/issues-pr/MrGranday/tasky?style=for-the-badge&logo=github" alt="PRs" />
+  <a href="https://github.com/MrGranday/tasky-cli/pulls">
+    <img src="https://img.shields.io/github/issues-pr/MrGranday/tasky-cli?style=for-the-badge&logo=github" alt="PRs" />
   </a>
 </p>
 
@@ -106,7 +106,7 @@ cargo install tasky-cli
 ### From source
 
 ```bash
-git clone https://github.com/MrGranday/tasky.git
+git clone https://github.com/MrGranday/tasky-cli.git
 cd tasky
 cargo build --release
 cargo run -- add "Hello Tasky"
@@ -138,7 +138,7 @@ Tasky is a **beginner and intermediate** Rust project maintained to enterprise s
 
 ### How to contribute
 
-1. Pick an issue from the [Issues tab](https://github.com/MrGranday/tasky/issues) — look for `good first issue`, `help wanted`, `beginner`, `intermediate`, or `advanced`.
+1. Pick an issue from the [Issues tab](https://github.com/MrGranday/tasky-cli/issues) — look for `good first issue`, `help wanted`, `beginner`, `intermediate`, or `advanced`.
 2. Comment to claim it, then fork and branch: `git checkout -b feat/your-feature`
 3. Implement, add tests, run `cargo test`, `cargo clippy`, `cargo fmt`.
 4. Open a PR referencing the issue (e.g., "Closes #42").
@@ -171,6 +171,6 @@ MIT License — see [LICENSE](LICENSE).
 
 <p align="center">
   Built with ❤️ and Rust by <a href="https://github.com/MrGranday">MrGranday</a> •
-  <a href="https://github.com/MrGranday/tasky/issues/new/choose">Open an issue</a> •
-  <a href="https://github.com/MrGranday/tasky/discussions">Discussions</a>
+  <a href="https://github.com/MrGranday/tasky-cli/issues/new/choose">Open an issue</a> •
+  <a href="https://github.com/MrGranday/tasky-cli/discussions">Discussions</a>
 </p>
