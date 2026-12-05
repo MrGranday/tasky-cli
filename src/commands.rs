@@ -41,6 +41,7 @@ pub fn list_tasks(
     overdue_only: bool,
     sort_by: Option<&str>,
     json: bool,
+    limit: Option<usize>,
 ) -> TaskyResult<()> {
     let date_format = TaskyConfig::load()
         .ok()
@@ -69,6 +70,10 @@ pub fn list_tasks(
             "done" => b.done.cmp(&a.done),
             _ => Ordering::Equal,
         });
+    }
+
+    if let Some(n) = limit {
+        filtered.truncate(n);
     }
 
     if json {
@@ -373,12 +378,13 @@ pub fn filter_tasks(
         overdue_only,
         None,
         json,
+        None,
     )
 }
 
 /// Sort and display tasks.
 pub fn sort_tasks(tasks: &[Task], criterion: &str, json: bool) -> TaskyResult<()> {
-    list_tasks(tasks, None, None, None, false, Some(criterion), json)
+    list_tasks(tasks, None, None, None, false, Some(criterion), json, None)
 }
 
 /// Clear all tasks (optionally only done ones).
