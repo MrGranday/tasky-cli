@@ -207,8 +207,9 @@ fn main() {
 fn run() -> Result<(), TaskyError> {
     let args = Args::parse();
     let config = TaskyConfig::load().unwrap_or_default();
-    let color_enabled =
-        config.color_enabled.unwrap_or(true) && std::env::var_os("NO_COLOR").is_none() && !args.no_color;
+    let color_enabled = config.color_enabled.unwrap_or(true)
+        && std::env::var_os("NO_COLOR").is_none()
+        && !args.no_color;
     control::set_override(color_enabled);
 
     let command = match args.command {
@@ -364,8 +365,3 @@ fn run() -> Result<(), TaskyError> {
     persist!();
     Ok(())
 }
-
-
-
-
-
