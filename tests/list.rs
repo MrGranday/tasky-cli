@@ -52,13 +52,13 @@ mod tests {
     fn test_list_all_returns_all() {
         let tasks = build_tasks();
         // Should not panic and returns Ok.
-        list_tasks(&tasks, None, None, None, false, None, false).unwrap();
+        list_tasks(&tasks, None, None, None, false, None, false, false).unwrap();
     }
 
     #[test]
     fn test_list_json_output() {
         let tasks = build_tasks();
-        list_tasks(&tasks, None, None, None, false, None, true).unwrap();
+        list_tasks(&tasks, None, None, None, false, None, true, false).unwrap();
     }
 
     #[test]
