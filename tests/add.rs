@@ -95,7 +95,7 @@ mod tests {
         add_task(&mut tasks, "B".to_string(), None, None, None, file).unwrap();
 
         let before = load_tasks_from_file(file).unwrap();
-        list_tasks(&before, None, None, None, false, None, false, None).unwrap();
+        list_tasks(&before, None, None, None, false, None, false, None, false).unwrap();
         let after = load_tasks_from_file(file).unwrap();
 
         assert_eq!(before.len(), after.len());
