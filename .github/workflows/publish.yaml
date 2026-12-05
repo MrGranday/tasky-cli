@@ -24,7 +24,20 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          notes="$(mktemp)"
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { capturing = 1; next }
+            capturing && /^## \[/ { capturing = 0 }
+            capturing { print }
+          ' CHANGELOG.md > "$notes"
+
+          if [ -s "$notes" ]; then
+            args=(--notes-file "$notes")
+          else
+            args=(--generate-notes)
+          fi
+
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 \
             || gh release create "$GITHUB_REF_NAME" \
-                 --title "Tasky CLI $GITHUB_REF_NAME" \
-                 --generate-notes
+                 --title "Tasky CLI $GITHUB_REF_NAME" "${args[@]}"
