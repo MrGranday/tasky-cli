@@ -1,6 +1,8 @@
 use clap::{Parser, Subcommand};
 use colored::control;
-use tasky_cli::commands::{add_task, done_task, edit_task, list_tasks, remove_task};
+use tasky_cli::commands::{
+    add_task, done_task, edit_task, list_tasks, list_tasks_json, remove_task,
+};
 use tasky_cli::storage::{load_tasks, tasks_file};
 
 #[derive(Parser)]
@@ -23,7 +25,11 @@ enum Commands {
     },
 
     ///list tasks
-    List,
+    List {
+        /// print the tasks as JSON instead of colored text
+        #[arg(long)]
+        json: bool,
+    },
 
     ///edit tasks
     Edit { index: usize, new_text: String },
@@ -46,8 +52,12 @@ fn main() {
         Commands::Add { text, date_string } => {
             add_task(&mut tasks, text, date_string, &file);
         }
-        Commands::List => {
-            list_tasks(&tasks);
+        Commands::List { json } => {
+            if json {
+                list_tasks_json(&tasks);
+            } else {
+                list_tasks(&tasks);
+            }
         }
         Commands::Remove { index } => {
             remove_task(&mut tasks, index, &file);

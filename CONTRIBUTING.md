@@ -109,7 +109,6 @@ Here are examples of beginner-friendly tasks to start with:
 - Add a `sort` command to sort tasks by due date.
 - Add a `filter` command to show only done/undone tasks.
 - **Output Improvements**:
-- Add JSON output for PowerShell (`tasky list --json`).
 - Colorize tasks by priority (e.g., red for high).
 - **Bug Fixes**:
 - Improve error messages (e.g., for invalid indices).
@@ -126,7 +125,7 @@ Check the [Issues](https://github.com/MrGranday/tasky/issues) tab for specific t
 - **Commit Messages**: Use clear messages (e.g., “Add `--done` command” or “Fix typo in README”).
 - **Keep It Simple**: Tasky is meant to be minimal. Avoid complex dependencies or features unless discussed.
 - **Testing**: Test your changes in CMD and PowerShell. Ensure `tasks.json` is readable/writable.
-- **Windows Focus**: Ensure features work in CMD (`tasky list`) and PowerShell (`tasky list | ConvertFrom-Json` for JSON).
+- **Windows Focus**: Ensure features work in CMD (`tasky list`) and PowerShell (`tasky list --json | ConvertFrom-Json` for JSON).
 
 ## Community and Support
 

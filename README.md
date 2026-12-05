@@ -60,6 +60,14 @@ You don't need to be a "terminal wizard" to use Tasky. If you usually avoid the 
   tasky-cli list
   ```
 
+- **List tasks as JSON:** (plain output for scripts, each task includes its index)
+
+  ```bash
+  tasky-cli list --json
+  # PowerShell
+  tasky-cli list --json | ConvertFrom-Json
+  ```
+
 - **Edit tasks:**
 
   ```bash
@@ -84,7 +92,6 @@ You don't need to be a "terminal wizard" to use Tasky. If you usually avoid the 
 **Planned features:**
 
 - Priority tags
-- JSON output enhancements
 
 ---
 
@@ -135,6 +142,9 @@ tasky-cli add "Pay bills" "2026-02-01"
 
 # List all tasks
 tasky-cli list
+
+# List all tasks as JSON
+tasky-cli list --json
 
 # Edit a task
 tasky-cli edit 0 "Finish math homework"
