@@ -147,16 +147,25 @@ Tasky is a **beginner and intermediate** Rust project maintained to enterprise s
 3. Implement, add tests, run `cargo test`, `cargo clippy`, `cargo fmt`.
 4. Open a PR referencing the issue (e.g., "Closes #42").
 
-Read the full guide: [CONTRIBUTING.md](CONTRIBUTING.md)
+Read the full guide: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Community and project documents:
+
+- [Roadmap](ROADMAP.md) and [ISSUES.md](ISSUES.md) — what is next and how to
+  pick work.
+- [Governance](GOVERNANCE.md) — how decisions and responsibilities work.
+- [Support](SUPPORT.md) — questions, bugs, features, and security reports.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — expected behavior.
 
 ### Issue labels
 
 | Group | Labels |
 |-------|--------|
 | Experience | `beginner`, `intermediate`, `advanced`, `good first issue` |
-| Type | `bug`, `enhancement`, `documentation`, `test`, `refactor`, `chore`, `security` |
+| Type | `bug`, `enhancement`, `documentation`, `test`, `refactor`, `chore`, `performance`, `security` |
 | Priority | `priority: low`, `priority: medium`, `priority: high`, `priority: critical` |
-| Status | `help wanted`, `triage` |
+| Status | `help wanted`, `triage`, `epic` |
+| Area | `cli`, `api`, `persistence`, `tui`, `release`, `dependencies`, `CI/CD`, `accessibility`, `observability`, `sync`, `plugin`, `audit`, `packaging`, `enterprise`, `dx`, `reliability`, `privacy`, `auth`, `sdk`, `ai`, `community` |
 
 ## 🛡️ Enterprise Standards
 
@@ -166,6 +175,8 @@ Read the full guide: [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Semantic versioning** — releases via git tags, published to crates.io
 - **Security policy** — see [SECURITY.md](SECURITY.md)
 - **Code of Conduct** — see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- **Governance and roadmap** — see [GOVERNANCE.md](GOVERNANCE.md) and [ROADMAP.md](ROADMAP.md)
+- **Support policy** — see [SUPPORT.md](SUPPORT.md)
 
 ## 📄 License
 

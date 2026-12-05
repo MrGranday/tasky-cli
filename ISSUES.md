@@ -171,3 +171,77 @@ remain linked for context; open follow-ups are the issues listed above.
 Use the templates in `.github/ISSUE_TEMPLATE/` and apply at least one label
 from each group: experience level, type, and priority. Untagged issues are
 labeled `triage`.
+
+## Backlog round 2 (contributor tracks)
+
+These issues deepen the beginner-to-advanced path. Each is assigned to a live
+milestone and carries experience, type, area, and priority labels.
+
+### v0.7.0 - Contributor Experience
+
+| Issue | Title | Level |
+|---|---|---|
+| #90 | Add alias coverage tests for ls, rm, do, and undo | beginner |
+| #91 | Add regression tests for --no-color and NO_COLOR | beginner |
+| #92 | Add edge-case tests for list --limit | beginner |
+| #93 | Add ordering tests for list --reverse | beginner |
+| #94 | Add a config list command | beginner |
+| #95 | Add tasky version --json build metadata | beginner |
+| #96 | Add --no-header for table output | beginner |
+| #97 | Add README badges and a 60-second quickstart | beginner |
+| #98 | Add tasky add --dry-run preview | beginner |
+| #99 | Add tasky done --all with confirmation | beginner |
+| #100 | Add tests for config key validation and defaults | beginner |
+| #101 | Add sort-criterion validation error tests | beginner |
+| #102 | Add a tasky tips command with examples | beginner |
+| #103 | Add contributor onboarding checklist to CONTRIBUTING | beginner |
+
+### v0.8.0 - Sync and TUI
+
+| Issue | Title | Level |
+|---|---|---|
+| #104 | Add pagination to list with --page and --page-size | intermediate |
+| #105 | Add list --priority filter | intermediate |
+| #106 | Add due-date filters: --overdue, --due-today, --due-before, --due-after | intermediate |
+| #107 | Add tasky log audit trail | intermediate |
+| #108 | Add tasky backup and tasky restore | intermediate |
+| #109 | Make file-lock timeout and retry configurable | intermediate |
+| #110 | Add import conflict strategies (skip, merge, replace) | intermediate |
+| #111 | Add RFC 4180 CSV export quoting tests | intermediate |
+| #112 | Add search --field scoping | intermediate |
+| #113 | Add date ranges to stats (--since, --until) | intermediate |
+| #114 | Add configuration profiles with --profile | intermediate |
+| #115 | Add XDG base-directory support | intermediate |
+| #116 | Add JSON logging mode via tasky --log-format json | intermediate |
+| #117 | Add terminal-width-aware table wrapping | intermediate |
+| #118 | Add tasky doctor --fix safe repairs | intermediate |
+| #119 | Add tasky review --since | intermediate |
+| #120 | Add regex search with a linear-time guard | intermediate |
+| #121 | Add tests for Unicode width and truncation | intermediate |
+
+### v1.0.0 - Enterprise
+
+| Issue | Title | Level |
+|---|---|---|
+| #122 | Add a CRDT-based multi-device sync engine | advanced |
+| #123 | Add OAuth device-flow transport for sync | advanced |
+| #124 | Add zero-knowledge encryption for sync payloads | advanced |
+| #125 | Add a plugin capability model with signing | advanced |
+| #126 | Add a tamper-evident audit log with hash chaining | advanced |
+| #127 | Add OpenTelemetry traces and metrics | advanced |
+| #128 | Add streaming export for large task sets | advanced |
+| #129 | Add multi-user server mode with RBAC | advanced |
+| #130 | Add an MCP server for AI agents | advanced |
+| #131 | Add packaging for Homebrew, Scoop, AUR, Docker, and Nix | advanced |
+| #132 | Add SLSA provenance and reproducible builds | advanced |
+| #133 | Add an accessibility audit and high-contrast output | advanced |
+| #134 | Add ICS calendar import and export | advanced |
+| #135 | Add natural-language due-date parsing | advanced |
+
+### Live filters
+
+- Beginner: <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Abeginner>
+- Intermediate: <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Aintermediate>
+- Advanced: <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Aadvanced>
+- Good first issue: <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22>
+- Help wanted: <https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22>
