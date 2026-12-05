@@ -67,6 +67,9 @@ enum Commands {
         /// Cap the number of displayed tasks.
         #[arg(long)]
         limit: Option<usize>,
+        /// Reverse the display order.
+        #[arg(long)]
+        reverse: bool,
     },
     /// Mark a task as done.
     #[command(visible_alias = "do")]
@@ -263,6 +266,7 @@ fn run() -> Result<(), TaskyError> {
             sort,
             json,
             limit,
+            reverse,
         } => {
             let show_done = match (done, pending) {
                 (true, _) => Some(true),
@@ -282,6 +286,7 @@ fn run() -> Result<(), TaskyError> {
                 Some(&sort),
                 json,
                 limit,
+                reverse,
             )?;
         }
         Commands::Done { id } => {
