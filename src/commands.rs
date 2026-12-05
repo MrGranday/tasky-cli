@@ -31,6 +31,8 @@ pub fn add_task(
 }
 
 /// List tasks with optional filters and sorting.
+// The arguments are independent display options; a params struct would churn every caller.
+#[allow(clippy::too_many_arguments)]
 pub fn list_tasks(
     tasks: &[Task],
     show_done: Option<bool>,

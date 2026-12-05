@@ -256,8 +256,8 @@ fn run() -> Result<(), TaskyError> {
             category,
             overdue,
             sort,
-                json,
-                limit,
+            json,
+            limit,
         } => {
             let show_done = match (done, pending) {
                 (true, _) => Some(true),
@@ -369,4 +369,3 @@ fn run() -> Result<(), TaskyError> {
     persist!();
     Ok(())
 }
-
