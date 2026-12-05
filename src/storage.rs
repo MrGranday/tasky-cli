@@ -36,9 +36,42 @@ impl TaskyConfig {
             fs::create_dir_all(parent)?;
         }
         let json = serde_json::to_string_pretty(self)?;
-        fs::write(&path, json)?;
-        Ok(())
+        atomic_write(&path, &json)
     }
+}
+
+/// Write a file durably via a unique temp file, fsync, and rename.
+fn atomic_write(path: &str, contents: &str) -> TaskyResult<()> {
+    use std::io::Write;
+
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let tmp = format!("{path}.{}.{}.tmp", std::process::id(), nanos);
+
+    let write_result = (|| -> TaskyResult<()> {
+        let mut file = fs::File::create(&tmp)?;
+        file.write_all(contents.as_bytes())?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&tmp, path)?;
+        Ok(())
+    })();
+
+    if write_result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    write_result?;
+
+    #[cfg(unix)]
+    if let Some(parent) = Path::new(path).parent() {
+        if let Ok(dir) = fs::File::open(parent) {
+            let _ = dir.sync_all();
+        }
+    }
+
+    Ok(())
 }
 
 /// Set a custom tasks file path (mainly for tests).
@@ -79,7 +112,11 @@ pub fn load_tasks_from_file(file: &str) -> TaskyResult<Vec<Task>> {
             if content.trim().is_empty() {
                 Ok(vec![])
             } else {
-                let tasks: Vec<Task> = serde_json::from_str(&content)?;
+                let tasks: Vec<Task> =
+                    serde_json::from_str(&content).map_err(|e| TaskyError::CorruptData {
+                        path: file.to_string(),
+                        message: e.to_string(),
+                    })?;
                 Ok(tasks)
             }
         }
@@ -96,18 +133,28 @@ pub fn save_tasks(tasks: &[Task]) -> TaskyResult<()> {
 /// Save tasks atomically to a specific file.
 pub fn save_tasks_to_file(tasks: &[Task], file: &str) -> TaskyResult<()> {
     let json = serde_json::to_string_pretty(tasks)?;
-    let tmp = format!("{file}.tmp");
-    fs::write(&tmp, &json)?;
-    fs::rename(&tmp, file)?;
-    Ok(())
+    atomic_write(file, &json)
 }
 
-/// Assign sequential IDs and a single updated_at timestamp to a task list.
+/// Repair missing or duplicate IDs and fill in a missing updated_at timestamp.
+///
+/// Existing non-zero, unique IDs are kept stable. Any zero or duplicate ID is
+/// reassigned from the running maximum so the result is always unique.
 pub fn normalize_tasks(tasks: &mut [Task]) {
+    use std::collections::HashSet;
+
     let now = Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
-    for (i, task) in tasks.iter_mut().enumerate() {
-        if task.id == 0 {
-            task.id = (i + 1) as u64;
+    let mut seen: HashSet<u64> = HashSet::new();
+    let mut next = tasks.iter().map(|t| t.id).max().unwrap_or(0) + 1;
+
+    for task in tasks.iter_mut() {
+        if task.id == 0 || !seen.insert(task.id) {
+            while seen.contains(&next) {
+                next += 1;
+            }
+            task.id = next;
+            seen.insert(next);
+            next += 1;
         }
         if task.updated_at.is_none() {
             task.updated_at = Some(now.clone());
@@ -373,6 +420,69 @@ mod tests {
         let loaded = TaskyConfig::load().unwrap();
         assert_eq!(loaded.default_priority, Some("high".to_string()));
         assert_eq!(loaded.color_enabled, Some(true));
+        let _ = fs::remove_file(file);
+    }
+
+    fn task_with_id(id: u64) -> Task {
+        Task {
+            id,
+            text: format!("task {id}"),
+            done: false,
+            priority: Priority::Low,
+            category: None,
+            date_string: None,
+            subtasks: Vec::new(),
+            created_at: "x".to_string(),
+            updated_at: None,
+        }
+    }
+
+    #[test]
+    fn test_normalize_tasks_repairs_duplicate_ids() {
+        let mut tasks = vec![task_with_id(0), task_with_id(1)];
+        normalize_tasks(&mut tasks);
+        assert_eq!(tasks[0].id, 2);
+        assert_eq!(tasks[1].id, 1);
+
+        let mut tasks = vec![task_with_id(1), task_with_id(2), task_with_id(2)];
+        normalize_tasks(&mut tasks);
+        assert_eq!(
+            tasks.iter().map(|t| t.id).collect::<Vec<_>>(),
+            vec![1, 2, 3]
+        );
+    }
+
+    #[test]
+    fn test_load_corrupt_file_reports_corrupt_data() {
+        let file = "storage_corrupt_test.json";
+        fs::write(file, "{ this is not json").unwrap();
+        let result = load_tasks_from_file(file);
+        assert!(matches!(
+            result,
+            Err(crate::task::TaskyError::CorruptData { .. })
+        ));
+        let _ = fs::remove_file(file);
+    }
+
+    #[test]
+    fn test_atomic_save_leaves_no_temp_files() {
+        let file = "storage_atomic_test.json";
+        let _ = fs::remove_file(file);
+        assert!(save_tasks_to_file(&[task_with_id(1)], file).is_ok());
+        assert!(save_tasks_to_file(&[task_with_id(1), task_with_id(2)], file).is_ok());
+        let loaded = load_tasks_from_file(file).unwrap();
+        assert_eq!(loaded.len(), 2);
+        let leftovers: Vec<_> = fs::read_dir(".")
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .filter(|entry| {
+                entry
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with("storage_atomic_test.json.")
+            })
+            .collect();
+        assert!(leftovers.is_empty());
         let _ = fs::remove_file(file);
     }
 }

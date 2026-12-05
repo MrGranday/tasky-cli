@@ -1,8 +1,10 @@
 use crate::storage::{
     TaskyConfig, add_task_persisted, find_task_by_id, remove_task_by_id, save_tasks_to_file,
 };
-use crate::task::{Priority, Task, TaskyError, TaskyResult};
-use chrono::{DateTime, Utc};
+use crate::task::{
+    MAX_TEXT_LEN, Priority, Task, TaskyError, TaskyResult, sanitize_inline, validate_text,
+};
+use chrono::{NaiveDate, Utc};
 use colored::*;
 use std::cmp::Ordering;
 
@@ -15,14 +17,16 @@ pub fn add_task(
     category: Option<String>,
     file: &str,
 ) -> TaskyResult<u64> {
-    if text.trim().is_empty() {
-        return Err(TaskyError::EmptyTaskText);
+    let clean_text = validate_text(&text)?;
+    if let Some(ref d) = date_string {
+        validate_date(d)?;
     }
-    let mut task = Task::new(text.clone(), date_string);
+    let clean_category = normalize_category(category)?;
+    let mut task = Task::new(clean_text.clone(), date_string);
     task.priority = priority.unwrap_or_default();
-    task.category = category;
+    task.category = clean_category;
     let id = add_task_persisted(tasks, task, file)?;
-    println!("Added [{}]: {}", id.to_string().cyan(), text.green());
+    println!("Added [{}]: {}", id.to_string().cyan(), clean_text.green());
     Ok(id)
 }
 
@@ -36,8 +40,10 @@ pub fn list_tasks(
     sort_by: Option<&str>,
     json: bool,
 ) -> TaskyResult<()> {
-    let now: DateTime<Utc> = Utc::now();
-    let current_date = now.format("%Y-%m-%d").to_string();
+    let date_format = TaskyConfig::load()
+        .ok()
+        .and_then(|c| c.date_format)
+        .unwrap_or_else(|| "%Y-%m-%d".to_string());
 
     let mut filtered: Vec<&Task> = tasks
         .iter()
@@ -51,6 +57,7 @@ pub fn list_tasks(
         .collect();
 
     if let Some(criterion) = sort_by {
+        validate_sort_criterion(criterion)?;
         filtered.sort_by(|a, b| match criterion {
             "id" => a.id.cmp(&b.id),
             "text" => a.text.cmp(&b.text),
@@ -69,53 +76,73 @@ pub fn list_tasks(
     }
 
     if filtered.is_empty() {
-        println!("No tasks match your criteria.");
+        if tasks.is_empty() {
+            println!("No tasks yet. Add your first task:");
+            println!("  tasky-cli add \"Buy milk\" -p high -d 2026-12-31");
+            println!("  tasky-cli list");
+        } else {
+            println!("No tasks match your criteria.");
+        }
         return Ok(());
     }
 
     println!("ID  Status  Priority  Category  Due         Task");
     println!("--  ------  --------  --------  ---         ----");
     for t in &filtered {
+        let id = format!("{:<3}", t.id).cyan();
+        let status_plain = if t.done { "[X]" } else { "[ ]" };
+        let status = format!("{status_plain:<8}");
         let status = if t.done {
-            "[X]".green()
+            status.green()
         } else {
-            "[ ]".yellow()
+            status.yellow()
         };
         let priority_color = match t.priority {
-            Priority::Critical => "critical".red().bold(),
-            Priority::High => "high".red(),
-            Priority::Medium => "medium".yellow(),
-            Priority::Low => "low".green(),
+            Priority::Critical => format!("{:<10}", t.priority).red().bold(),
+            Priority::High => format!("{:<10}", t.priority).red(),
+            Priority::Medium => format!("{:<10}", t.priority).yellow(),
+            Priority::Low => format!("{:<10}", t.priority).green(),
         };
-        let category = t.category.as_deref().unwrap_or("-").blue();
-        let due = match &t.date_string {
-            Some(d) => {
-                if !t.done && current_date.as_str() > d.as_str() {
-                    d.red().to_string()
-                } else {
-                    d.to_string()
-                }
-            }
+        let category_plain = t
+            .category
+            .as_deref()
+            .map(sanitize_inline)
+            .filter(|c| !c.is_empty())
+            .unwrap_or_else(|| "-".to_string());
+        let category_padded = format!("{category_plain:<10}");
+        let category = if category_plain == "-" {
+            category_padded.dimmed()
+        } else {
+            category_padded.blue()
+        };
+        let overdue = t.is_overdue();
+        let due_plain = match &t.date_string {
+            Some(d) => match NaiveDate::parse_from_str(d, "%Y-%m-%d") {
+                Ok(date) => date.format(&date_format).to_string(),
+                Err(_) => format!("{} (invalid)", sanitize_inline(d)),
+            },
             None => "-".to_string(),
         };
-        let overdue_marker: colored::ColoredString = if t.is_overdue() {
+        let due_padded = format!("{due_plain:<12}");
+        let due = if overdue {
+            due_padded.red()
+        } else {
+            due_padded.normal()
+        };
+        let overdue_marker: colored::ColoredString = if overdue {
             " (overdue)".red()
         } else {
             "".normal()
         };
+        let text = truncate_display(&sanitize_inline(&t.text), 60);
         println!(
-            "{:<3} {:<8} {:<10} {:<10} {:<12} {}{}",
-            t.id.to_string().cyan(),
-            status,
-            priority_color,
-            category,
-            due,
-            t.text,
-            overdue_marker
+            "{} {} {} {} {} {}{}",
+            id, status, priority_color, category, due, text, overdue_marker
         );
         if !t.subtasks.is_empty() {
             for (i, sub) in t.subtasks.iter().enumerate() {
-                println!("      └─ {}. {}", i + 1, sub.dimmed());
+                let sub = truncate_display(&sanitize_inline(sub), 56);
+                println!("      - {}. {}", i + 1, sub.dimmed());
             }
         }
     }
@@ -163,19 +190,17 @@ pub fn remove_task(tasks: &mut Vec<Task>, id: u64, file: &str) -> TaskyResult<Ta
 
 /// Edit a task's text by ID.
 pub fn edit_task(tasks: &mut [Task], id: u64, new_text: String, file: &str) -> TaskyResult<Task> {
-    if new_text.trim().is_empty() {
-        return Err(TaskyError::EmptyTaskText);
-    }
+    let clean_text = validate_text(&new_text)?;
     let pos = find_task_by_id(tasks, id)?;
     let old_text = tasks[pos].text.clone();
-    tasks[pos].text = new_text.clone();
+    tasks[pos].text = clean_text.clone();
     tasks[pos].updated_at = Some(Utc::now().format("%Y-%m-%d %H:%M:%S").to_string());
     save_tasks_to_file(tasks, file)?;
     println!(
         "Edited [{}]: '{}' -> '{}'",
         id.to_string().cyan(),
         old_text.yellow(),
-        new_text.green()
+        clean_text.green()
     );
     Ok(tasks[pos].clone())
 }
@@ -206,14 +231,15 @@ pub fn edit_category(
     category: Option<String>,
     file: &str,
 ) -> TaskyResult<Task> {
+    let clean_category = normalize_category(category)?;
     let pos = find_task_by_id(tasks, id)?;
-    tasks[pos].category = category.clone();
+    tasks[pos].category = clean_category.clone();
     tasks[pos].updated_at = Some(Utc::now().format("%Y-%m-%d %H:%M:%S").to_string());
     save_tasks_to_file(tasks, file)?;
     println!(
         "Set category of [{}]: {}",
         id.to_string().cyan(),
-        category.as_deref().unwrap_or("-").blue()
+        clean_category.as_deref().unwrap_or("-").blue()
     );
     Ok(tasks[pos].clone())
 }
@@ -242,37 +268,63 @@ pub fn edit_due_date(
 
 /// Add a subtask to a task.
 pub fn add_subtask(tasks: &mut [Task], id: u64, subtask: String, file: &str) -> TaskyResult<Task> {
+    let clean_subtask = validate_text(&subtask)?;
     let pos = find_task_by_id(tasks, id)?;
-    tasks[pos].add_subtask(subtask.clone());
+    if tasks[pos]
+        .subtasks
+        .iter()
+        .any(|s| sanitize_inline(s) == clean_subtask)
+    {
+        return Err(TaskyError::DuplicateSubtask(clean_subtask));
+    }
+    tasks[pos].add_subtask(clean_subtask.clone());
     save_tasks_to_file(tasks, file)?;
-    println!("Added subtask to [{}]: {}", id.to_string().cyan(), subtask);
+    println!(
+        "Added subtask to [{}]: {}",
+        id.to_string().cyan(),
+        clean_subtask
+    );
     Ok(tasks[pos].clone())
 }
 
-/// Remove a subtask from a task by subtask index.
+/// Remove a subtask from a task by its 1-based position.
 pub fn remove_subtask(
     tasks: &mut [Task],
     id: u64,
-    subtask_index: usize,
+    position: usize,
     file: &str,
 ) -> TaskyResult<Task> {
+    if position == 0 {
+        return Err(TaskyError::InvalidSubtaskIndex(0));
+    }
     let pos = find_task_by_id(tasks, id)?;
-    tasks[pos].remove_subtask(subtask_index)?;
+    tasks[pos].remove_subtask(position - 1)?;
     save_tasks_to_file(tasks, file)?;
     println!(
         "Removed subtask {} from [{}]",
-        subtask_index,
+        position,
         id.to_string().cyan()
     );
     Ok(tasks[pos].clone())
 }
 
-/// Search tasks by text substring.
+/// Search tasks by text, category, or subtask substring.
 pub fn search_tasks(tasks: &[Task], query: &str, json: bool) -> TaskyResult<()> {
     let q = query.to_lowercase();
+    if q.trim().is_empty() {
+        return Err(TaskyError::EmptySearchQuery);
+    }
     let matched: Vec<&Task> = tasks
         .iter()
-        .filter(|t| t.text.to_lowercase().contains(&q))
+        .filter(|t| {
+            sanitize_inline(&t.text).to_lowercase().contains(&q)
+                || t.category
+                    .as_deref()
+                    .is_some_and(|c| sanitize_inline(c).to_lowercase().contains(&q))
+                || t.subtasks
+                    .iter()
+                    .any(|s| sanitize_inline(s).to_lowercase().contains(&q))
+        })
         .collect();
     if json {
         let serialized: Vec<Task> = matched.iter().map(|t| (*t).clone()).collect();
@@ -294,7 +346,7 @@ pub fn search_tasks(tasks: &[Task], query: &str, json: bool) -> TaskyResult<()> 
             "{}: {} {} {}",
             t.id.to_string().cyan(),
             status,
-            t.text,
+            sanitize_inline(&t.text),
             category_badge(t)
         );
     }
@@ -329,7 +381,6 @@ pub fn sort_tasks(tasks: &[Task], criterion: &str, json: bool) -> TaskyResult<()
 /// Clear all tasks (optionally only done ones).
 pub fn clear_tasks(tasks: &mut Vec<Task>, done_only: bool, file: &str) -> TaskyResult<usize> {
     let before = tasks.len();
-    tasks.retain(|t| !(done_only && t.done) || !t.done);
     if done_only {
         tasks.retain(|t| !t.done);
     } else {
@@ -377,6 +428,50 @@ pub fn stats(tasks: &[Task]) -> TaskyResult<()> {
     Ok(())
 }
 
+/// Show task statistics as JSON.
+pub fn stats_json(tasks: &[Task]) -> TaskyResult<()> {
+    let total = tasks.len();
+    let done = tasks.iter().filter(|t| t.done).count();
+    let pending = total - done;
+    let overdue = tasks.iter().filter(|t| t.is_overdue()).count();
+    let low = tasks.iter().filter(|t| t.priority == Priority::Low).count();
+    let medium = tasks
+        .iter()
+        .filter(|t| t.priority == Priority::Medium)
+        .count();
+    let high = tasks
+        .iter()
+        .filter(|t| t.priority == Priority::High)
+        .count();
+    let critical = tasks
+        .iter()
+        .filter(|t| t.priority == Priority::Critical)
+        .count();
+    let subtasks: usize = tasks.iter().map(|t| t.subtasks.len()).sum();
+    let completion = if total == 0 {
+        serde_json::Value::Null
+    } else {
+        serde_json::json!((done as f64 / total as f64) * 100.0)
+    };
+
+    let value = serde_json::json!({
+        "total": total,
+        "done": done,
+        "pending": pending,
+        "overdue": overdue,
+        "by_priority": {
+            "low": low,
+            "medium": medium,
+            "high": high,
+            "critical": critical,
+        },
+        "subtasks": subtasks,
+        "completion_percent": completion,
+    });
+    println!("{}", serde_json::to_string_pretty(&value)?);
+    Ok(())
+}
+
 /// Show config.
 pub fn show_config() -> TaskyResult<()> {
     let config = TaskyConfig::load()?;
@@ -384,15 +479,24 @@ pub fn show_config() -> TaskyResult<()> {
     Ok(())
 }
 
-/// Set a config key.
+/// Show a single config value.
+pub fn show_config_key(key: &str) -> TaskyResult<()> {
+    let config = TaskyConfig::load()?;
+    let value = config_value(&config, key)?;
+    println!("{}", serde_json::to_string_pretty(&value)?);
+    Ok(())
+}
+
+/// Set a config key, validating the value.
 pub fn set_config(key: &str, value: &str) -> TaskyResult<()> {
     let mut config = TaskyConfig::load()?;
     match key {
         "default_priority" => {
-            config.default_priority = Some(value.to_string());
+            let priority = value.parse::<Priority>()?;
+            config.default_priority = Some(priority.to_string());
         }
         "default_category" => {
-            config.default_category = Some(value.to_string());
+            config.default_category = normalize_category(Some(value.to_string()))?;
         }
         "color_enabled" => {
             config.color_enabled = Some(
@@ -402,6 +506,11 @@ pub fn set_config(key: &str, value: &str) -> TaskyResult<()> {
             );
         }
         "date_format" => {
+            if value.trim().is_empty() {
+                return Err(TaskyError::ConfigParse(
+                    "date_format must not be empty".to_string(),
+                ));
+            }
             config.date_format = Some(value.to_string());
         }
         _ => {
@@ -411,8 +520,76 @@ pub fn set_config(key: &str, value: &str) -> TaskyResult<()> {
         }
     }
     config.save()?;
-    println!("Config set: {key} = {value}");
+    let shown = config_value(&config, key)?;
+    println!("Config set: {key} = {shown}");
     Ok(())
+}
+
+/// Remove a config key, returning it to its default.
+pub fn unset_config(key: &str) -> TaskyResult<()> {
+    let mut config = TaskyConfig::load()?;
+    match key {
+        "default_priority" => config.default_priority = None,
+        "default_category" => config.default_category = None,
+        "color_enabled" => config.color_enabled = None,
+        "date_format" => config.date_format = None,
+        _ => {
+            return Err(TaskyError::ConfigParse(format!(
+                "unknown config key: {key}"
+            )));
+        }
+    }
+    config.save()?;
+    println!("Config unset: {key}");
+    Ok(())
+}
+
+fn config_value(config: &TaskyConfig, key: &str) -> TaskyResult<serde_json::Value> {
+    match key {
+        "default_priority" => Ok(serde_json::to_value(&config.default_priority)?),
+        "default_category" => Ok(serde_json::to_value(&config.default_category)?),
+        "color_enabled" => Ok(serde_json::to_value(config.color_enabled)?),
+        "date_format" => Ok(serde_json::to_value(&config.date_format)?),
+        _ => Err(TaskyError::ConfigParse(format!(
+            "unknown config key: {key}"
+        ))),
+    }
+}
+
+/// Normalize an optional category: strip control characters, trim, and treat
+/// empty input as "no category".
+fn normalize_category(category: Option<String>) -> TaskyResult<Option<String>> {
+    let Some(value) = category else {
+        return Ok(None);
+    };
+    let cleaned = sanitize_inline(&value);
+    if cleaned.is_empty() {
+        return Ok(None);
+    }
+    if cleaned.chars().count() > MAX_TEXT_LEN {
+        return Err(TaskyError::TextTooLong { max: MAX_TEXT_LEN });
+    }
+    Ok(Some(cleaned))
+}
+
+/// Shorten a string for table display, appending "..." when truncated.
+fn truncate_display(value: &str, max_chars: usize) -> String {
+    if value.chars().count() <= max_chars {
+        value.to_string()
+    } else {
+        let keep = max_chars.saturating_sub(3);
+        let mut out: String = value.chars().take(keep).collect();
+        out.push_str("...");
+        out
+    }
+}
+
+/// Validate a sort criterion, returning a helpful error for unknown values.
+pub fn validate_sort_criterion(criterion: &str) -> TaskyResult<()> {
+    match criterion {
+        "id" | "text" | "priority" | "date" | "category" | "done" => Ok(()),
+        _ => Err(TaskyError::InvalidSortCriterion(criterion.to_string())),
+    }
 }
 
 /// Validate a date string is YYYY-MM-DD.
@@ -596,7 +773,7 @@ mod tests {
         add_subtask(&mut tasks, 3, "chapter 1".to_string(), file).unwrap();
         assert_eq!(tasks[2].subtasks.len(), 1);
 
-        remove_subtask(&mut tasks, 3, 0, file).unwrap();
+        remove_subtask(&mut tasks, 3, 1, file).unwrap();
         assert_eq!(tasks[2].subtasks.len(), 0);
 
         let _ = fs::remove_file(file);
@@ -709,5 +886,133 @@ mod tests {
         normalize_tasks(&mut tasks);
         assert_eq!(tasks[0].id, 1);
         assert_eq!(tasks[1].id, 2);
+    }
+
+    #[test]
+    fn test_add_task_rejects_invalid_date() {
+        let file = "cmd_tests_bad_date.json";
+        let _ = fs::remove_file(file);
+        let mut tasks = vec![];
+        let result = add_task(
+            &mut tasks,
+            "Has bad date".to_string(),
+            Some("not-a-date".to_string()),
+            None,
+            None,
+            file,
+        );
+        assert!(matches!(result, Err(TaskyError::InvalidDate(_))));
+        assert!(tasks.is_empty());
+        let _ = fs::remove_file(file);
+    }
+
+    #[test]
+    fn test_add_task_trims_and_strips_control_chars() {
+        let file = "cmd_tests_sanitize.json";
+        let _ = fs::remove_file(file);
+        let mut tasks = vec![];
+        add_task(
+            &mut tasks,
+            "  padded \u{1b}[31mtext  ".to_string(),
+            None,
+            None,
+            None,
+            file,
+        )
+        .unwrap();
+        assert_eq!(tasks[0].text, "padded [31mtext");
+        let _ = fs::remove_file(file);
+    }
+
+    #[test]
+    fn test_add_task_rejects_text_too_long() {
+        let file = "cmd_tests_long.json";
+        let _ = fs::remove_file(file);
+        let mut tasks = vec![];
+        let long = "x".repeat(MAX_TEXT_LEN + 1);
+        let result = add_task(&mut tasks, long, None, None, None, file);
+        assert!(matches!(result, Err(TaskyError::TextTooLong { .. })));
+        let _ = fs::remove_file(file);
+    }
+
+    #[test]
+    fn test_duplicate_subtask_rejected() {
+        let file = "cmd_tests_dup_subtask.json";
+        let _ = fs::remove_file(file);
+        let mut tasks = sample_tasks();
+        save_tasks_to_file(&tasks, file).unwrap();
+
+        add_subtask(&mut tasks, 3, "  chapter 1 ".to_string(), file).unwrap();
+        let result = add_subtask(&mut tasks, 3, "chapter 1".to_string(), file);
+        assert!(matches!(result, Err(TaskyError::DuplicateSubtask(_))));
+        assert_eq!(tasks[2].subtasks.len(), 1);
+
+        let _ = fs::remove_file(file);
+    }
+
+    #[test]
+    fn test_remove_subtask_is_one_based() {
+        let file = "cmd_tests_subtask_one_based.json";
+        let _ = fs::remove_file(file);
+        let mut tasks = sample_tasks();
+        save_tasks_to_file(&tasks, file).unwrap();
+
+        add_subtask(&mut tasks, 3, "first".to_string(), file).unwrap();
+        add_subtask(&mut tasks, 3, "second".to_string(), file).unwrap();
+        remove_subtask(&mut tasks, 3, 1, file).unwrap();
+        assert_eq!(tasks[2].subtasks, vec!["second".to_string()]);
+
+        assert!(matches!(
+            remove_subtask(&mut tasks, 3, 0, file),
+            Err(TaskyError::InvalidSubtaskIndex(0))
+        ));
+
+        let _ = fs::remove_file(file);
+    }
+
+    #[test]
+    fn test_validate_sort_criterion() {
+        for good in ["id", "text", "priority", "date", "category", "done"] {
+            assert!(validate_sort_criterion(good).is_ok());
+        }
+        assert!(matches!(
+            validate_sort_criterion("banana"),
+            Err(TaskyError::InvalidSortCriterion(_))
+        ));
+    }
+
+    #[test]
+    fn test_set_config_rejects_invalid_priority() {
+        assert!(matches!(
+            set_config("default_priority", "urgent"),
+            Err(TaskyError::InvalidPriority(_))
+        ));
+    }
+
+    #[test]
+    fn test_set_config_rejects_unknown_key() {
+        assert!(set_config("nope", "x").is_err());
+    }
+
+    #[test]
+    fn test_stats_json_runs() {
+        let tasks = sample_tasks();
+        stats_json(&tasks).unwrap();
+    }
+
+    #[test]
+    fn test_truncate_display() {
+        assert_eq!(truncate_display("short", 10), "short");
+        assert_eq!(truncate_display("abcdefghij", 10), "abcdefghij");
+        assert_eq!(truncate_display("abcdefghijk", 10), "abcdefg...");
+    }
+
+    #[test]
+    fn test_search_tasks_rejects_empty_query() {
+        let tasks = sample_tasks();
+        assert!(matches!(
+            search_tasks(&tasks, "  ", false),
+            Err(TaskyError::EmptySearchQuery)
+        ));
     }
 }

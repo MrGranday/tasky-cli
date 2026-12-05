@@ -109,7 +109,7 @@ mod tests {
         let _ = add_subtask(&mut tasks, 3, "chapter 1".to_string(), "subtest.json");
         assert_eq!(tasks.iter().find(|t| t.id == 3).unwrap().subtasks.len(), 1);
 
-        let _ = remove_subtask(&mut tasks, 3, 0, "subtest.json");
+        let _ = remove_subtask(&mut tasks, 3, 1, "subtest.json");
         assert_eq!(tasks.iter().find(|t| t.id == 3).unwrap().subtasks.len(), 0);
 
         let _ = std::fs::remove_file("subtest.json");

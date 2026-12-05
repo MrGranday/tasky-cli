@@ -15,6 +15,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Import/export formats (CSV, YAML, Markdown)
 - Interactive TUI mode
 
+## [0.5.1] - 2026-12-05
+
+### Added
+
+- `stats --json` for machine-readable statistics.
+- `config get <key>` and `config unset <key>`.
+- Search now matches task text, category, and subtasks.
+- Friendly onboarding message when the store is empty.
+
+### Fixed
+
+- Errors are printed as readable messages (`error: ...`) with exit code 1
+  instead of Rust `Debug` output.
+- `add`/`due` reject invalid dates; `edit`/`add` trim and strip control
+  characters; text length is capped at 4096 characters.
+- `subtask-remove` is consistently 1-based and duplicate subtasks are rejected.
+- Duplicate task IDs are repaired on load; corrupt `tasks.json` reports a
+  recoverable error with guidance.
+- Unknown `--sort` values are rejected instead of silently ignored.
+- Configured defaults (`default_priority`, `default_category`) are applied, and
+  `config set` validates values.
+- `color_enabled` and `date_format` from config are honored; `NO_COLOR` is
+  respected.
+- Table columns align after sanitization, long text is truncated, and empty
+  categories/priorities render predictably.
+
 ## [0.5.0] - 2026-12-05
 
 ### Added

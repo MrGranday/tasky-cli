@@ -1,6 +1,6 @@
 [package]
 name = "tasky-cli"
-version = "0.5.0"
+version = "0.5.1"
 edition = "2024"
 authors = ["MrGranday"]
 description = "An advanced, production-grade to-do list CLI manager written in Rust"

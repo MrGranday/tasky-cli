@@ -3,9 +3,10 @@ use colored::control;
 use tasky_cli::commands::{
     add_subtask, add_task, clear_tasks, done_task, edit_category, edit_due_date, edit_priority,
     edit_task, filter_tasks, list_tasks, remove_subtask, remove_task, search_tasks, set_config,
-    show_config, sort_tasks, stats, undone_task, validate_date,
+    show_config, show_config_key, sort_tasks, stats, stats_json, undone_task, unset_config,
+    validate_date,
 };
-use tasky_cli::storage::{load_tasks, save_tasks, tasks_file};
+use tasky_cli::storage::{TaskyConfig, load_tasks, save_tasks, tasks_file};
 use tasky_cli::task::{Priority, TaskyError};
 
 #[derive(Parser)]
@@ -29,9 +30,9 @@ enum Commands {
         /// Optional due date (YYYY-MM-DD).
         #[arg(long, short = 'd')]
         date: Option<String>,
-        /// Priority level: low, medium, high, critical.
-        #[arg(long, short = 'p', default_value = "medium")]
-        priority: String,
+        /// Priority level: low, medium, high, critical (defaults to config or medium).
+        #[arg(long, short = 'p')]
+        priority: Option<String>,
         /// Task category (e.g. work, personal, errands).
         #[arg(long, short = 'c')]
         category: Option<String>,
@@ -161,10 +162,14 @@ enum Commands {
         done: bool,
     },
     /// Show task statistics.
-    Stats,
+    Stats {
+        /// Emit JSON instead of the human summary.
+        #[arg(long)]
+        json: bool,
+    },
     /// Read or write configuration.
     Config {
-        /// Get all config, or set a single key.
+        /// Get all config, get one key, or set/unset a key.
         #[command(subcommand)]
         action: ConfigAction,
     },
@@ -172,14 +177,29 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum ConfigAction {
-    /// Show the full configuration.
-    Get,
+    /// Show the full configuration, or a single key.
+    Get {
+        /// Optional config key to read.
+        key: Option<String>,
+    },
     /// Set a config key (default_priority, default_category, color_enabled, date_format).
     Set { key: String, value: String },
+    /// Remove a config key, returning it to its default.
+    Unset { key: String },
 }
 
-fn main() -> Result<(), TaskyError> {
-    control::set_override(true);
+fn main() {
+    if let Err(err) = run() {
+        eprintln!("error: {err}");
+        std::process::exit(1);
+    }
+}
+
+fn run() -> Result<(), TaskyError> {
+    let config = TaskyConfig::load().unwrap_or_default();
+    let color_enabled =
+        config.color_enabled.unwrap_or(true) && std::env::var_os("NO_COLOR").is_none();
+    control::set_override(color_enabled);
 
     let args = Args::parse();
     let file = tasks_file();
@@ -201,8 +221,16 @@ fn main() -> Result<(), TaskyError> {
             priority,
             category,
         } => {
-            let pr = priority.parse::<Priority>()?;
-            add_task(&mut tasks, text, date, Some(pr), category, &file)?;
+            let pr = match priority {
+                Some(value) => Some(value.parse::<Priority>()?),
+                None => config
+                    .default_priority
+                    .as_deref()
+                    .map(str::parse::<Priority>)
+                    .transpose()?,
+            };
+            let category = category.or_else(|| config.default_category.clone());
+            add_task(&mut tasks, text, date, pr, category, &file)?;
             dirty = true;
         }
         Commands::List {
@@ -302,15 +330,20 @@ fn main() -> Result<(), TaskyError> {
             clear_tasks(&mut tasks, done, &file)?;
             dirty = true;
         }
-        Commands::Stats => {
-            stats(&tasks)?;
+        Commands::Stats { json } => {
+            if json {
+                stats_json(&tasks)?;
+            } else {
+                stats(&tasks)?;
+            }
         }
         Commands::Config { action } => match action {
-            ConfigAction::Get => show_config()?,
-            ConfigAction::Set { key, value } => {
-                set_config(&key, &value)?;
-                dirty = true;
-            }
+            ConfigAction::Get { key } => match key {
+                Some(key) => show_config_key(&key)?,
+                None => show_config()?,
+            },
+            ConfigAction::Set { key, value } => set_config(&key, &value)?,
+            ConfigAction::Unset { key } => unset_config(&key)?,
         },
     }
 

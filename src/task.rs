@@ -1,6 +1,31 @@
-use chrono::Utc;
+use chrono::{Local, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use std::fmt;
+
+/// Maximum number of characters allowed in a task, category, or subtask.
+pub const MAX_TEXT_LEN: usize = 4096;
+
+/// Strip control characters and surrounding whitespace from user input.
+pub fn sanitize_inline(input: &str) -> String {
+    input
+        .chars()
+        .filter(|c| !c.is_control())
+        .collect::<String>()
+        .trim()
+        .to_string()
+}
+
+/// Validate and normalize non-empty task or subtask text.
+pub fn validate_text(input: &str) -> TaskyResult<String> {
+    let cleaned = sanitize_inline(input);
+    if cleaned.is_empty() {
+        return Err(TaskyError::EmptyTaskText);
+    }
+    if cleaned.chars().count() > MAX_TEXT_LEN {
+        return Err(TaskyError::TextTooLong { max: MAX_TEXT_LEN });
+    }
+    Ok(cleaned)
+}
 
 /// Priority level of a task.
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Default)]
@@ -96,15 +121,15 @@ impl Task {
     }
 
     pub fn is_overdue(&self) -> bool {
-        match &self.date_string {
-            Some(date) => {
-                if self.done {
-                    return false;
-                }
-                let today = Utc::now().format("%Y-%m-%d").to_string();
-                today > *date
-            }
-            None => false,
+        if self.done {
+            return false;
+        }
+        let Some(date) = self.date_string.as_deref() else {
+            return false;
+        };
+        match NaiveDate::parse_from_str(date, "%Y-%m-%d") {
+            Ok(due) => due < Local::now().date_naive(),
+            Err(_) => false,
         }
     }
 
@@ -128,8 +153,13 @@ pub enum TaskyError {
     InvalidSubtaskIndex(usize),
     InvalidPriority(String),
     InvalidDate(String),
+    InvalidSortCriterion(String),
     TaskNotFound(u64),
     EmptyTaskText,
+    EmptySearchQuery,
+    TextTooLong { max: usize },
+    DuplicateSubtask(String),
+    CorruptData { path: String, message: String },
     ConfigParse(String),
     FileLocked(String),
 }
@@ -146,8 +176,22 @@ impl fmt::Display for TaskyError {
                 "invalid priority '{p}' (use low, medium, high, critical)"
             ),
             TaskyError::InvalidDate(d) => write!(f, "invalid date '{d}' (use YYYY-MM-DD)"),
+            TaskyError::InvalidSortCriterion(s) => write!(
+                f,
+                "invalid sort criterion '{s}' (use id, text, priority, date, category, done)"
+            ),
             TaskyError::TaskNotFound(id) => write!(f, "task with id {id} not found"),
             TaskyError::EmptyTaskText => write!(f, "task text must not be empty"),
+            TaskyError::EmptySearchQuery => write!(f, "search query must not be empty"),
+            TaskyError::TextTooLong { max } => {
+                write!(f, "task text is too long (maximum {max} characters)")
+            }
+            TaskyError::DuplicateSubtask(s) => write!(f, "subtask '{s}' already exists"),
+            TaskyError::CorruptData { path, message } => write!(
+                f,
+                "could not read task data from '{path}': {message}\n\
+                 hint: restore a valid backup, or remove the file to start fresh"
+            ),
             TaskyError::ConfigParse(e) => write!(f, "config parse error: {e}"),
             TaskyError::FileLocked(p) => write!(f, "file is locked: {p}"),
         }
