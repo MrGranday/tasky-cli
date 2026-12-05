@@ -60,6 +60,9 @@ enum Commands {
         /// Emit JSON instead of the table view.
         #[arg(long)]
         json: bool,
+        /// Reverse the display order.
+        #[arg(long)]
+        reverse: bool,
     },
     /// Mark a task as done.
     Done {
@@ -250,6 +253,7 @@ fn run() -> Result<(), TaskyError> {
             overdue,
             sort,
             json,
+                reverse,
         } => {
             let show_done = match (done, pending) {
                 (true, _) => Some(true),
@@ -268,6 +272,7 @@ fn run() -> Result<(), TaskyError> {
                 overdue,
                 Some(&sort),
                 json,
+                reverse,
             )?;
         }
         Commands::Done { id } => {
