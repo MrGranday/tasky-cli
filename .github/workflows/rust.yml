@@ -45,3 +45,6 @@ jobs:
 
       - name: Run tests
         run: cargo test --verbose
+
+      - name: Run CLI help and version integration tests
+        run: cargo test --test cli_help --verbose
