@@ -253,7 +253,7 @@ fn run() -> Result<(), TaskyError> {
             overdue,
             sort,
             json,
-                reverse,
+            reverse,
         } => {
             let show_done = match (done, pending) {
                 (true, _) => Some(true),
