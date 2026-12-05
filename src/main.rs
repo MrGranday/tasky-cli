@@ -173,6 +173,12 @@ enum Commands {
         #[command(subcommand)]
         action: ConfigAction,
     },
+    /// Update tasky-cli to the latest version on crates.io.
+    Update {
+        /// Only check for a newer version; do not install.
+        #[arg(long)]
+        check: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -201,7 +207,10 @@ fn run() -> Result<(), TaskyError> {
         config.color_enabled.unwrap_or(true) && std::env::var_os("NO_COLOR").is_none();
     control::set_override(color_enabled);
 
-    let args = Args::parse();
+    let command = match Args::parse().command {
+        Commands::Update { check } => return tasky_cli::update::update(check),
+        command => command,
+    };
     let file = tasks_file();
     let mut tasks = load_tasks()?;
     let mut dirty = false;
@@ -214,7 +223,7 @@ fn run() -> Result<(), TaskyError> {
         };
     }
 
-    match args.command {
+    match command {
         Commands::Add {
             text,
             date,
@@ -345,6 +354,7 @@ fn run() -> Result<(), TaskyError> {
             ConfigAction::Set { key, value } => set_config(&key, &value)?,
             ConfigAction::Unset { key } => unset_config(&key)?,
         },
+        Commands::Update { .. } => unreachable!("update is handled before tasks are loaded"),
     }
 
     persist!();

@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Import/export formats (CSV, YAML, Markdown)
 - Interactive TUI mode
 
+## [0.6.0] - 2026-12-05
+
+### Added
+
+- `update` command to install the latest crates.io release, with `--check` to
+  only compare the current and latest versions.
+- Self-update installs via `cargo install --force`; on Windows it runs from a
+  detached process after exit so the running executable can be replaced.
+
 ## [0.5.1] - 2026-12-05
 
 ### Added

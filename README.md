@@ -93,6 +93,10 @@ tasky-cli stats
 # Configure default priority
 tasky-cli config set default_priority high
 tasky-cli config get
+
+# Update to the latest crates.io release
+tasky-cli update
+tasky-cli update --check
 ```
 
 ## 📦 Installation

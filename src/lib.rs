@@ -1,6 +1,7 @@
 pub mod commands;
 pub mod storage;
 pub mod task;
+pub mod update;
 
 pub use commands::{
     add_subtask, add_task, clear_tasks, done_task, edit_category, edit_due_date, edit_priority,

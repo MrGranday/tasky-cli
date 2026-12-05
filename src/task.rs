@@ -162,6 +162,8 @@ pub enum TaskyError {
     CorruptData { path: String, message: String },
     ConfigParse(String),
     FileLocked(String),
+    CargoNotFound,
+    UpdateFailed(String),
 }
 
 impl fmt::Display for TaskyError {
@@ -194,6 +196,11 @@ impl fmt::Display for TaskyError {
             ),
             TaskyError::ConfigParse(e) => write!(f, "config parse error: {e}"),
             TaskyError::FileLocked(p) => write!(f, "file is locked: {p}"),
+            TaskyError::CargoNotFound => write!(
+                f,
+                "cargo was not found on PATH (install Rust from https://rustup.rs and try again)"
+            ),
+            TaskyError::UpdateFailed(message) => write!(f, "update failed: {message}"),
         }
     }
 }
