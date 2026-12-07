@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Global `--no-color` flag to disable colored output, in addition to the
+  existing `NO_COLOR` environment variable and `color_enabled = false` config.
+
 ### Planned
 
 - Task dependencies and blocking relationships
