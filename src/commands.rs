@@ -7,6 +7,8 @@ use crate::task::{
 use chrono::{NaiveDate, Utc};
 use colored::*;
 use std::cmp::Ordering;
+use unicode_segmentation::UnicodeSegmentation;
+use unicode_width::UnicodeWidthStr;
 
 /// Add a new task with optional priority, category, and due date.
 pub fn add_task(
@@ -109,7 +111,8 @@ pub fn list_tasks(
             .map(sanitize_inline)
             .filter(|c| !c.is_empty())
             .unwrap_or_else(|| "-".to_string());
-        let category_padded = format!("{category_plain:<10}");
+        let padding = 10usize.saturating_sub(category_plain.width());
+        let category_padded = format!("{category_plain}{:padding$}", "");
         let category = if category_plain == "-" {
             category_padded.dimmed()
         } else {
@@ -572,16 +575,25 @@ fn normalize_category(category: Option<String>) -> TaskyResult<Option<String>> {
     Ok(Some(cleaned))
 }
 
-/// Shorten a string for table display, appending "..." when truncated.
-fn truncate_display(value: &str, max_chars: usize) -> String {
-    if value.chars().count() <= max_chars {
-        value.to_string()
-    } else {
-        let keep = max_chars.saturating_sub(3);
-        let mut out: String = value.chars().take(keep).collect();
-        out.push_str("...");
-        out
+/// Fit table text to terminal cells without cutting a grapheme cluster.
+fn truncate_display(value: &str, max_width: usize) -> String {
+    if value.width() <= max_width {
+        return value.to_owned();
     }
+
+    let marker = &"..."[..max_width.min(3)];
+    let mut remaining = max_width - marker.len();
+    let mut out = String::new();
+    for grapheme in value.graphemes(true) {
+        let width = grapheme.width();
+        if width > remaining {
+            break;
+        }
+        remaining -= width;
+        out.push_str(grapheme);
+    }
+    out.push_str(marker);
+    out
 }
 
 /// Validate a sort criterion, returning a helpful error for unknown values.
@@ -1005,6 +1017,17 @@ mod tests {
         assert_eq!(truncate_display("short", 10), "short");
         assert_eq!(truncate_display("abcdefghij", 10), "abcdefghij");
         assert_eq!(truncate_display("abcdefghijk", 10), "abcdefg...");
+    }
+
+    #[test]
+    fn test_truncate_display_unicode_cells_and_boundaries() {
+        assert_eq!(truncate_display("漢字", 4), "漢字");
+        assert_eq!(truncate_display("漢字仮名", 5), "漢...");
+        assert_eq!(truncate_display("abe\u{301}xyzz", 6), "abe\u{301}...");
+        assert_eq!(truncate_display("ab👩‍💻xyzz", 6), "ab...");
+        assert_eq!(truncate_display("ab👩‍💻xyzz", 7), "ab👩‍💻...");
+        assert_eq!(truncate_display("abc", 2), "..");
+        assert_eq!(truncate_display("abc", 0), "");
     }
 
     #[test]
