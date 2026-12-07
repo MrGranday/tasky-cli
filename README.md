@@ -99,6 +99,11 @@ tasky-cli update
 tasky-cli update --check
 ```
 
+In the text table from `tasky-cli list`, category padding and task and subtask
+truncation use terminal display cells. CJK characters can take two cells, and
+truncation keeps combining marks and joined emoji with their grapheme cluster.
+The full text is still available with `list --json`.
+
 ## 📦 Installation
 
 ### From crates.io (recommended)

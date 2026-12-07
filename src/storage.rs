@@ -65,10 +65,11 @@ fn atomic_write(path: &str, contents: &str) -> TaskyResult<()> {
     write_result?;
 
     #[cfg(unix)]
-    if let Some(parent) = Path::new(path).parent() {
-        if let Ok(dir) = fs::File::open(parent) {
-            let _ = dir.sync_all();
-        }
+    if let Some(dir) = Path::new(path)
+        .parent()
+        .and_then(|parent| fs::File::open(parent).ok())
+    {
+        let _ = dir.sync_all();
     }
 
     Ok(())
