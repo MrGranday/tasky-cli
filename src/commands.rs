@@ -75,12 +75,12 @@ pub fn list_tasks(
         });
     }
 
-    if let Some(n) = limit {
-        filtered.truncate(n);
-    }
-
     if reverse {
         filtered.reverse();
+    }
+
+    if let Some(n) = limit {
+        filtered.truncate(n);
     }
 
     if json {
