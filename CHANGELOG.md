@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   existing `NO_COLOR` environment variable and `color_enabled = false` config.
 - Command aliases `ls`, `do`, `undo`, `rm` for `list`, `done`, `undone`, `remove`;
   aliases are shown in `--help`.
+- `list --limit <N>` caps the number of displayed tasks, applied after
+  filtering and sorting, for both table and `--json` output.
 
 ### Planned
 
