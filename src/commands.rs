@@ -392,7 +392,17 @@ pub fn filter_tasks(
 
 /// Sort and display tasks.
 pub fn sort_tasks(tasks: &[Task], criterion: &str, json: bool) -> TaskyResult<()> {
-    list_tasks(tasks, None, None, None, false, Some(criterion), json, None, false)
+    list_tasks(
+        tasks,
+        None,
+        None,
+        None,
+        false,
+        Some(criterion),
+        json,
+        None,
+        false,
+    )
 }
 
 /// Clear all tasks (optionally only done ones).

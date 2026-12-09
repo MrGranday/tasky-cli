@@ -101,3 +101,20 @@ fn reverse_with_json_emits_reversed_json() {
 
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn limit_applies_before_reverse() {
+    let dir = seed_tasks("tasky_cli_reverse_limit");
+
+    // Default order is by id: banana(1), apple(2), cherry(3). --limit selects
+    // the first N after filtering/sorting; --reverse then only reorders the
+    // selected tasks for display.
+    let listed = run_json(&dir, &["list", "--limit", "2", "--reverse", "--json"]);
+    assert_eq!(
+        texts(&listed),
+        ["apple", "banana"],
+        "--limit must select before --reverse reorders"
+    );
+
+    let _ = fs::remove_dir_all(&dir);
+}
