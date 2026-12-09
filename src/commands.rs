@@ -44,6 +44,7 @@ pub fn list_tasks(
     sort_by: Option<&str>,
     json: bool,
     limit: Option<usize>,
+    reverse: bool,
 ) -> TaskyResult<()> {
     let date_format = TaskyConfig::load()
         .ok()
@@ -76,6 +77,10 @@ pub fn list_tasks(
 
     if let Some(n) = limit {
         filtered.truncate(n);
+    }
+
+    if reverse {
+        filtered.reverse();
     }
 
     if json {
@@ -381,12 +386,23 @@ pub fn filter_tasks(
         None,
         json,
         None,
+        false,
     )
 }
 
 /// Sort and display tasks.
 pub fn sort_tasks(tasks: &[Task], criterion: &str, json: bool) -> TaskyResult<()> {
-    list_tasks(tasks, None, None, None, false, Some(criterion), json, None)
+    list_tasks(
+        tasks,
+        None,
+        None,
+        None,
+        false,
+        Some(criterion),
+        json,
+        None,
+        false,
+    )
 }
 
 /// Clear all tasks (optionally only done ones).
