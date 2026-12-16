@@ -164,6 +164,11 @@ pub enum TaskyError {
     FileLocked(String),
     CargoNotFound,
     UpdateFailed(String),
+    InvalidSyncId(String),
+    UnknownTaskUid(String),
+    ClockOverflow,
+    StaleStamp,
+    TimestampOutOfRange(u64),
 }
 
 impl fmt::Display for TaskyError {
@@ -201,6 +206,19 @@ impl fmt::Display for TaskyError {
                 "cargo was not found on PATH (install Rust from https://rustup.rs and try again)"
             ),
             TaskyError::UpdateFailed(message) => write!(f, "update failed: {message}"),
+            TaskyError::InvalidSyncId(id) => write!(f, "invalid sync id '{id}'"),
+            TaskyError::UnknownTaskUid(uid) => write!(f, "task with uid {uid} not found"),
+            TaskyError::ClockOverflow => {
+                write!(f, "sync clock overflow: too many events in one millisecond")
+            }
+            TaskyError::StaleStamp => write!(
+                f,
+                "sync stamp is not newer than the replica state \
+                 (observe merged state with Clock::observe before writing)"
+            ),
+            TaskyError::TimestampOutOfRange(ms) => {
+                write!(f, "sync timestamp {ms} ms is out of range")
+            }
         }
     }
 }

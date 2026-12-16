@@ -1,5 +1,6 @@
 pub mod commands;
 pub mod storage;
+pub mod sync;
 pub mod task;
 pub mod update;
 
