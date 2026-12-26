@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::process::{Command, Output};
 
 use serde_json::Value;
+use tasky_cli::MAX_TEXT_LEN;
 
 fn fresh_dir(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(name);
@@ -197,5 +198,119 @@ fn config_unset_restores_default() {
     let output = run(&dir, &["list", "--json"]);
     let parsed: Value = serde_json::from_str(&stdout(&output)).expect("valid JSON");
     assert_eq!(parsed[0]["priority"], "Medium");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn config_get_uses_defaults_when_file_is_missing() {
+    let dir = fresh_dir("tasky_cli_config_defaults");
+    let config_file = dir.join(".tasky_config.json");
+
+    assert!(!config_file.exists());
+    let output = run(&dir, &["config", "get"]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+
+    let parsed: Value = serde_json::from_str(&stdout(&output)).expect("valid JSON");
+    assert_eq!(
+        parsed,
+        serde_json::json!({
+            "default_priority": null,
+            "default_category": null,
+            "color_enabled": null,
+            "date_format": null
+        })
+    );
+    assert!(
+        !config_file.exists(),
+        "reading defaults must not create a file"
+    );
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn config_set_accepts_and_persists_valid_values_for_each_key() {
+    let dir = fresh_dir("tasky_cli_config_valid_values");
+    let config_file = dir.join(".tasky_config.json");
+
+    for priority in ["low", "medium", "high", "critical"] {
+        let output = run(&dir, &["config", "set", "default_priority", priority]);
+        assert!(
+            output.status.success(),
+            "priority {priority:?}: {}",
+            stderr(&output)
+        );
+        let parsed: Value =
+            serde_json::from_slice(&fs::read(&config_file).expect("config file exists"))
+                .expect("valid config JSON");
+        assert_eq!(parsed["default_priority"], priority);
+    }
+
+    let output = run(&dir, &["config", "set", "default_category", "  errands  "]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let parsed: Value = serde_json::from_slice(&fs::read(&config_file).unwrap()).unwrap();
+    assert_eq!(parsed["default_category"], "errands");
+
+    let max_category = "x".repeat(MAX_TEXT_LEN);
+    let output = run(&dir, &["config", "set", "default_category", &max_category]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let parsed: Value = serde_json::from_slice(&fs::read(&config_file).unwrap()).unwrap();
+    assert_eq!(
+        parsed["default_category"].as_str().unwrap().chars().count(),
+        MAX_TEXT_LEN
+    );
+
+    for enabled in ["true", "false"] {
+        let output = run(&dir, &["config", "set", "color_enabled", enabled]);
+        assert!(
+            output.status.success(),
+            "color_enabled {enabled:?}: {}",
+            stderr(&output)
+        );
+        let parsed: Value = serde_json::from_slice(&fs::read(&config_file).unwrap()).unwrap();
+        assert_eq!(parsed["color_enabled"], enabled == "true");
+    }
+
+    let output = run(&dir, &["config", "set", "date_format", "%Y-%m-%d"]);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    let parsed: Value = serde_json::from_slice(&fs::read(&config_file).unwrap()).unwrap();
+    assert_eq!(parsed["date_format"], "%Y-%m-%d");
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn config_set_rejects_invalid_values_and_unknown_keys() {
+    let dir = fresh_dir("tasky_cli_config_invalid_values");
+    let config_file = dir.join(".tasky_config.json");
+    let too_long_category = "x".repeat(MAX_TEXT_LEN + 1);
+    let invalid_values = [
+        ("default_priority", "urgent", "invalid priority"),
+        ("default_category", too_long_category.as_str(), "4096"),
+        ("color_enabled", "maybe", "invalid bool"),
+        ("date_format", "   ", "date_format must not be empty"),
+    ];
+
+    for (key, value, expected_error) in invalid_values {
+        let output = run(&dir, &["config", "set", key, value]);
+        assert!(!output.status.success(), "{key} accepted {value:?}");
+        assert!(
+            stderr(&output).contains(expected_error),
+            "{key} error did not contain {expected_error:?}: {}",
+            stderr(&output)
+        );
+        assert!(
+            !config_file.exists(),
+            "invalid values must not be persisted"
+        );
+    }
+
+    let output = run(&dir, &["config", "set", "unknown_key", "value"]);
+    assert!(!output.status.success());
+    assert_eq!(
+        stderr(&output).trim(),
+        "error: config parse error: unknown config key: unknown_key"
+    );
+    assert!(!config_file.exists(), "unknown keys must not be persisted");
+
     let _ = fs::remove_dir_all(&dir);
 }
