@@ -301,3 +301,18 @@ By contributing to Tasky, you agree to license your contributions under the [MIT
 3. **Issue-linked:** Every PR must reference the issue it resolves.
 4. **No unchecked unwraps:** User input must be handled via `Result`, not `unwrap()`/`expect()`.
 5. **Documentation updated:** User-facing changes require README/CONTRIBUTING updates.
+
+
+## Contributor Onboarding Checklist
+
+New contributors can use this checklist to get from a fresh clone to a first pull request:
+
+- [ ] Fork the repository and clone your fork.
+- [ ] Create a branch for your change, for example `docs/onboarding-checklist`.
+- [ ] Install the Rust toolchain with rustup, then run `cargo build` to confirm the project builds.
+- [ ] Run `cargo test` to confirm the existing tests pass before you change anything.
+- [ ] Pick an open issue, check that no open pull request already covers it, and comment on the issue to claim it.
+- [ ] Make the smallest change that addresses the issue, and add or update tests where behaviour changes.
+- [ ] Run `cargo fmt --check`, `cargo clippy`, and `cargo test` before pushing.
+- [ ] Push your branch and open a pull request that links the issue, for example with `Closes #103`.
+- [ ] Respond to review feedback and keep the pull request focused on one issue.
