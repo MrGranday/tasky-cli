@@ -67,6 +67,37 @@ cargo fmt
 
 Browse the [Issues](https://github.com/MrGranday/tasky-cli/issues) tab. Issues are tagged with labels indicating experience level and type:
 
+
+## Contributor onboarding checklist
+
+New here? Work through this list in order. It links to the detailed sections above rather than repeating them.
+
+### Your first day
+
+- [ ] Read the [Code of Conduct](CODE_OF_CONDUCT.md).
+- [ ] Fork the repository and clone your fork.
+- [ ] Build the project and run the test suite once, before changing anything, so you know what a clean run looks like. See [Getting Started](#getting-started) and [Testing Requirements](#testing-requirements).
+- [ ] Try the CLI yourself: add a task, list it, complete it, and delete it.
+- [ ] Browse the live issue lists: [good first issues](https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), [beginner issues](https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Abeginner), and [unassigned issues](https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee).
+- [ ] Comment on the issue you want, saying you are claiming it and how you plan to approach it. Wait for a maintainer to confirm before starting large changes.
+
+### Your first pull request
+
+- [ ] Create a branch from `main` in your fork, named for the change, for example `docs/onboarding-checklist-103` or `fix/task-list-ordering`.
+- [ ] Make the smallest change that solves the issue. Keep unrelated cleanups for a separate pull request.
+- [ ] Add or update tests for any behaviour change.
+- [ ] Run the full test suite and the formatting and lint checks described in [Code Style and Standards](#code-style-and-standards). Paste the real results into the pull request, including failures.
+- [ ] Write commits following the [Commit Message Convention](#commit-message-convention).
+- [ ] Open the pull request against `main`, link the issue it closes, and fill in every section of the template.
+- [ ] Respond to review comments by pushing new commits to the same branch. Do not open a second pull request for the same change.
+
+### Your first week
+
+- [ ] Review another contributor's pull request. Reviewing is a contribution, and it teaches you the codebase faster than reading it.
+- [ ] Pick a second issue one level up: [intermediate issues](https://github.com/MrGranday/tasky-cli/issues?q=is%3Aissue+is%3Aopen+label%3Aintermediate) once a beginner issue has merged.
+- [ ] Read [ISSUES.md](ISSUES.md) and [ROADMAP.md](ROADMAP.md) to see where the project is heading before proposing larger work.
+- [ ] If you get stuck, ask in the issue thread with what you tried and the exact error. See [Community and Support](#community-and-support).
+
 | Label | Meaning |
 |-------|---------|
 | `good first issue` | Beginner-friendly; ideal for first-time contributors |
